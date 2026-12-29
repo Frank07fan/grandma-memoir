@@ -914,6 +914,58 @@ function reflow(){if(reading())build(cur,previous().r||0)}
 $('size').onclick=()=>{font=font>=30?18:font+4;save('font',font);reflow()};
 $('motion').onclick=()=>{toggleMotion();reflow()};
 addEventListener('resize',()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(()=>{if(!zoomed&&!$('drawer').open&&!$('notebook').open)reflow()},250)});
+const endpoint='https://memoir-family-inbox.frank07fan.workers.dev';
+const remote=location.origin==='https://frank07fan.github.io'&&endpoint.startsWith('https://');
+const queuePrefix='memoir1.outbox.';
+let sending=false,retryTimer,shownUID,again=false;
+const pending=new Map();
+function queueNote(n,deleted=false,delay=0){
+ if(!remote||!n.uid)return;
+ n.rev=(n.rev||0)+1;
+ const {uid,rev,title,quote,page,comment,date}=n;
+ const body=JSON.stringify(deleted?{uid,rev,deleted:true}:{uid,rev,title,quote,page,comment,date});
+ pending.set(uid,body);
+ try{localStorage.setItem(queuePrefix+uid,body);n.temporary=false}catch{n.temporary=true}
+ clearTimeout(retryTimer);
+ if(delay)retryTimer=setTimeout(flushNotes,delay);else flushNotes()
+}
+function updateLabel(uid,ok){
+ const label=document.getElementById('sync-'+uid);
+ const retry=notes.find(n=>n.uid===uid)?.temporary?'尚未送达，请勿关闭':'待发送，联网后重试';
+ if(label)label.textContent=ok?'已送达家人':retry;
+ if($('notebook').open&&!label)$('nbStatus').textContent=ok?'已同步删除':'删除待同步';
+ if(uid===shownUID)$('savedMessage').textContent=ok?'已送达家人':retry
+}
+async function flushNotes(){
+ if(!remote)return;
+ if(sending){again=true;return}
+ again=false;
+ sending=true;
+ for(const [uid,body] of [...pending]){
+  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),12000);
+  try{
+   const res=await fetch(endpoint+'/note',{method:'POST',body,headers:{'Content-Type':'application/json'},signal:ac.signal,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!res.ok||!(await res.json()).ok)throw Error();
+   if(pending.get(uid)===body){
+    pending.delete(uid);
+    try{if(localStorage.getItem(queuePrefix+uid)===body)localStorage.removeItem(queuePrefix+uid)}catch{}
+    updateLabel(uid,true);
+   }
+  }catch{updateLabel(uid,false)}finally{clearTimeout(timeout)}
+ }
+ sending=false;
+ if(pending.size){clearTimeout(retryTimer);retryTimer=setTimeout(flushNotes,again?100:20000)}
+}
+if(remote){
+ try{for(const k of Object.keys(localStorage))if(k.startsWith(queuePrefix))pending.set(k.slice(queuePrefix.length),localStorage.getItem(k))}catch{}
+ addEventListener('online',flushNotes);
+ addEventListener('pagehide',flushNotes);
+ document.addEventListener('visibilitychange',flushNotes);
+ queueMicrotask(flushNotes);
+ $('markHere').textContent='发给家人';
+ $('notebook').querySelector('p').textContent='点「发给家人」会送出当前页原文。补充内容也会自动发送。标为「仅本机」的旧记录不会上传。';
+}
+
 const noteKey='memoir1.pageNotes';
 let notes=read('pageNotes',[]),hideSaved;
 function noteCounts(){
@@ -937,11 +989,14 @@ function markHere(){
   for(const el of d.querySelectorAll('p'))offset+=el.textContent.length;
  }
  const id=key(cur);
- const idx=notes.findIndex(n=>n.id===id&&n.quote===quote&&n.offset===offset);
+ const idx=notes.findIndex(n=>(!remote||n.uid)&&n.id===id&&n.quote===quote&&n.offset===offset);
  const n=idx<0?{id,title:item.title,quote,offset,page:volume?$('loc').textContent:'',picture:!!box.querySelector('figure')&&!box.querySelector('p'),comment:'',date:new Date().toLocaleDateString('zh-CN')}:notes.splice(idx,1)[0];
+ if(remote&&!n.uid)n.uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
  notes.unshift(n);
+ shownUID=n.uid;
+ queueNote(n);
  const saved=persistNotes();
- $('savedMessage').textContent=saved?'已记下这一页':'仅临时保存，请复制';
+ $('savedMessage').textContent=remote?(saved?'正在发送…':'发送中，请勿关闭'):saved?'已记下这一页':'仅临时保存，请复制';
  $('savedHere').hidden=false;
  clearTimeout(hideSaved);hideSaved=setTimeout(()=>$('savedHere').hidden=true,4500);
 }
@@ -955,17 +1010,25 @@ function openNotes(){
  $('savedHere').hidden=true;$('drawer').close();
  const list=$('nbList');list.replaceChildren();$('manualCopy').hidden=true;
  $('copyAll').hidden=!notes.length;
- $('nbStatus').textContent=notes.length?'':'读到想指出的地方，点一下上方的「记这里」。';
+ $('nbStatus').textContent=notes.length?'':remote?'读到想指出的地方，点一下上方的「发给家人」。':'读到想指出的地方，点一下上方的「记这里」。';
  notes.forEach((n,index)=>{
   const a=document.createElement('article');
   a.innerHTML='<b>'+esc(n.title)+'</b><br><small>'+esc(n.date)+(n.page?'　记录时第 '+esc(n.page)+' 页':'')+'</small><details><summary>'+esc(n.quote.slice(0,42))+(n.quote.length>42?'…':'')+'</summary><blockquote>'+esc(n.quote)+'</blockquote></details><textarea rows="2" aria-label="补充说明" placeholder="想补充的话写在这里，自动保存"></textarea><small role="status"></small><div><button>复制这条</button><button>回原文</button><button>删除</button></div>';
   const t=a.querySelector('textarea'),msg=t.nextElementSibling;
-  t.value=n.comment;t.oninput=()=>{n.comment=t.value;msg.textContent=persistNotes()?'已保存':'未能保存，请先复制'};
+  t.value=n.comment;t.maxLength=5000;
+  if(remote){
+   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'已送达家人'):'仅本机';
+   if(n.uid)msg.id='sync-'+n.uid;
+  }
+  t.onblur=()=>{if(remote&&n.uid)flushNotes()};
+  t.oninput=()=>{n.comment=t.value;
+   if(remote&&n.uid){queueNote(n,false,900);persistNotes();msg.textContent='正在保存并发送…';return}
+   msg.textContent=persistNotes()?'已保存':'未能保存，请先复制'};
   const [copy,back,remove]=a.querySelectorAll('button');
   copy.onclick=()=>{copyNotes(noteText(n));$('notebook').scrollTop=0};
   const i=items.findIndex((x,j)=>key(j)===n.id);back.hidden=i<0;
   back.onclick=()=>go(i,n.picture?'picture':{offset:n.offset,quote:n.quote});
-  remove.onclick=()=>{if(confirm('删除这条记录？')){notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
+  remove.onclick=()=>{if(confirm(remote&&n.uid?'删除本机和后台的这条记录？以前的电脑备份会保留。':'删除这条记录？')){queueNote(n,true);notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
   list.append(a)
  });
  if(!$('notebook').open)$('notebook').showModal();

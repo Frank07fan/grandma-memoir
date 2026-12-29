@@ -509,15 +509,42 @@ body.reading{background:#e8e1d1;overflow:hidden}
  .foot{padding:6px 1px calc(6px + env(safe-area-inset-bottom));gap:0;font-size:15px}.foot button,#loc{padding:9px 4px;font-size:14px;white-space:nowrap}
  .folio{height:36px;margin-bottom:10px}.paper{background:#fffdf6}
 }
-@media print{body.reading{overflow:visible}.chron{display:none}}</style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
-<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
+@media print{body.reading{overflow:visible}.chron{display:none}}body.reading #longScroll,body:not(.reading) #markHere{display:none}
+.bar #markHere{background:#903e31;color:white;padding:9px 12px;white-space:nowrap}
+#savedHere{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:#284d41;color:white;border-radius:8px;box-shadow:0 3px 18px #18282022;padding:3px 6px 3px 14px;z-index:12;white-space:nowrap;font-size:16px}
+#savedHere button{text-decoration:underline;text-underline-offset:4px}
+#notebook{width:min(94vw,620px);max-height:88dvh;padding:0 5px 22px;border-radius:12px;font-size:18px;overscroll-behavior:contain}
+#notebook>.row{position:sticky;top:0;background:#fcf9f1;padding:7px 14px;border-bottom:1px solid var(--line);z-index:1}
+#notebook>p,#notebook>.primary,#nbStatus,#nbList{margin:12px 14px}
+#notebook>p,#nbList small{font-size:16px;color:#775e46}
+#nbStatus{display:block;color:var(--red)}
+#nbList article{border-top:1px solid var(--line);padding:18px 0}
+#nbList summary{cursor:pointer;line-height:1.65;margin:9px 0}
+#nbList blockquote{margin:10px 0;background:#f4eddf;padding:12px;white-space:pre-wrap}
+#notebook textarea{width:100%;font:inherit;color:inherit;padding:9px;background:white;border:1px solid #cbbca5;border-radius:6px}
+#nbList button{padding:9px;color:var(--red)}
+#nbList button:first-of-type{color:var(--green);background:#eee7d9}
+#myNotes,#drawerNotes{color:var(--red)}
+@media(max-width:760px){#savedHere{top:60px}.bar #markHere{padding:9px 7px}body.reading .bar .logo{white-space:nowrap}}
+@media(max-width:365px){body.reading .bar button svg{display:none}body.reading .bar{padding:0 4px}body.reading .bar .logo{font-size:14px}}
+@media print{#savedHere,#notebook,#markHere,#myNotes{display:none!important}}
+</style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
+<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记这里</button><button id="longScroll" onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
 <div><div class="kicker">江南往事</div><h1 id="title"></h1><div class="sub" id="by"></div><div class="actions"><button class="primary" id="start"></button><button class="outline" onclick="document.querySelector('.chron').scrollIntoView({behavior:off?'instant':'smooth'})">人生长卷</button></div><div id="resume" class="resume"></div></div></div>
 <div class="chron" style="scroll-margin-top:80px"><div class="row"><h2>人生长卷</h2><button onclick="toc()">全部篇目　→</button></div>
-<button class="era" onclick="go(27,&quot;登上塔基山前&quot;)"><span>儿时杭州</span><span class="story"><b>放学以后，满城跑</b><small>胡庆余堂的梅花鹿，后市街的天竺筷</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(1)"><span>高中三年</span><span class="story"><b>又见塔基山</b><small>从一场高中同学会说起</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(5,&quot;那天，十岁的妹妹&quot;)"><span>1958 年</span><span class="story"><b>去青年中学报到</b><small>妹妹送我上车，一个被包，一个网线袋</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(21)"><span>住校时光</span><span class="story"><b>从宿舍望出去</b><small>塔基山上，下雨天的愁与乐</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(31,&quot;共用客厅外的小天井&quot;)"><span>高中毕业</span><span class="story"><b>天井里的一声「拿图章」</b><small>杭州大学中文系的录取通知到了</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(43)"><span>晚年生活</span><span class="story"><b>台风来临前</b><small>女儿的一通电话，八个鸡蛋和八个土豆</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(36)"><span>家人相伴</span><span class="story"><b>这半年</b><small>从转院到重新迈出脚步</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(42)"><span>重拾往事</span><span class="story"><b>我是个幸运的人</b><small>一千多天后，又打开了微博</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><div class="row"><button onclick="toc()">查找文章</button><button onclick="albumOpen(0)">插图索引 <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div></div></section>
+<button class="era" onclick="go(27,&quot;登上塔基山前&quot;)"><span>儿时杭州</span><span class="story"><b>放学以后，满城跑</b><small>胡庆余堂的梅花鹿，后市街的天竺筷</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(1)"><span>高中三年</span><span class="story"><b>又见塔基山</b><small>从一场高中同学会说起</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(5,&quot;那天，十岁的妹妹&quot;)"><span>1958 年</span><span class="story"><b>去青年中学报到</b><small>妹妹送我上车，一个被包，一个网线袋</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(21)"><span>住校时光</span><span class="story"><b>从宿舍望出去</b><small>塔基山上，下雨天的愁与乐</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(31,&quot;共用客厅外的小天井&quot;)"><span>高中毕业</span><span class="story"><b>天井里的一声「拿图章」</b><small>杭州大学中文系的录取通知到了</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(43)"><span>晚年生活</span><span class="story"><b>台风来临前</b><small>女儿的一通电话，八个鸡蛋和八个土豆</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(36)"><span>家人相伴</span><span class="story"><b>这半年</b><small>从转院到重新迈出脚步</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(42)"><span>重拾往事</span><span class="story"><b>我是个幸运的人</b><small>一千多天后，又打开了微博</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><div class="row"><button id="myNotes" onclick="openNotes()">我的记录</button><button onclick="albumOpen(0)">插图索引 <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div></div></section>
 <main id="reader" hidden></main>
+<dialog id="notebook" aria-labelledby="nbTitle">
+<div class="row"><strong id="nbTitle">我的记录</strong><button onclick="$('notebook').close()">关闭</button></div>
+<p>仅保存在这个浏览器，清理缓存和网站数据前请先复制到微信保存。不会自动发给家人。</p>
+<button class="primary" id="copyAll">复制全部记录</button>
+<span id="nbStatus" role="status"></span><div id="nbList"></div>
+<textarea id="manualCopy" hidden readonly aria-label="长按复制记录"></textarea>
+</dialog>
+<div id="savedHere" hidden><span role="status" id="savedMessage"></span><button onclick="openNotes()">查看或补充</button></div>
 <footer class="foot" hidden><div id="meter"></div><button id="prev">‹ 上一篇</button><button title="为当前篇目添加或取消书签" id="bookmark"></button><button id="size">字号</button><button id="loc" aria-label="当前篇页码，查看目录">1 / 1</button><button id="next">下一篇 ›</button></footer>
-<dialog class="drawer" id="drawer"><div class="row"><h2>目录</h2><button onclick="$('drawer').close()">关闭 ✕</button></div><input id="q" type="search" placeholder="搜索篇名或正文" aria-label="搜全文"><select id="group" aria-label="按栏目筛选"></select><div class="row"><label><input type="checkbox" id="fav"> 我的书签</label><label><input type="checkbox" id="gaps"> 只看缺篇</label><span id="total"></span></div><div id="list"></div></dialog>
+<dialog class="drawer" id="drawer"><div class="row"><h2>目录</h2><button id="drawerNotes" onclick="openNotes()">我的记录</button><button onclick="$('drawer').close()">关闭 ✕</button></div><input id="q" type="search" placeholder="搜索篇名或正文" aria-label="搜全文"><select id="group" aria-label="按栏目筛选"></select><div class="row"><label><input type="checkbox" id="fav"> 我的书签</label><label><input type="checkbox" id="gaps"> 只看缺篇</label><span id="total"></span></div><div id="list"></div></dialog>
 <dialog id="gallery"><div class="ghead row"><strong>画中往事</strong><button onclick="$('gallery').close()">合上画册 ✕</button></div><div id="mount"></div><div class="gfoot"><button id="left">‹ 上一幅</button><button id="zoom">放大看</button><button class="primary" id="jump">读这篇</button><button id="right">下一幅 ›</button></div></dialog>
 <div id="print" hidden></div>
 <script>
@@ -814,6 +841,17 @@ function viewPage(n){
 }
 function target(i,r){
  const begin=sheets.findIndex(p=>p.i===i);
+ if(r&&typeof r==='object'){
+  const text=items[i].body.replace(/\n/g,''),q=r.quote.replace(/\n/g,'').slice(0,24);
+  let pos=text.startsWith(q,r.offset)?r.offset:text.indexOf(q);
+  if(pos<0)pos=r.offset;
+  for(let j=begin;sheets[j]?.i===i;j++){
+   const d=document.createElement('div');d.innerHTML=sheets[j].html;
+   for(const el of d.querySelectorAll('p'))pos-=el.textContent.length;
+   if(pos<0)return j;
+  }
+  return begin
+ }
  if(typeof r==='string'&&r!=='picture'){
   let offset=items[i].body.replace(/\n/g,'').indexOf(r);
   for(let j=begin;offset>=0&&sheets[j]?.i===i;j++){
@@ -875,7 +913,68 @@ $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('loc').onclick=to
 function reflow(){if(reading())build(cur,previous().r||0)}
 $('size').onclick=()=>{font=font>=30?18:font+4;save('font',font);reflow()};
 $('motion').onclick=()=>{toggleMotion();reflow()};
-addEventListener('resize',()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(()=>{if(!zoomed&&!$('drawer').open)reflow()},250)});
+addEventListener('resize',()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(()=>{if(!zoomed&&!$('drawer').open&&!$('notebook').open)reflow()},250)});
+const noteKey='memoir1.pageNotes';
+let notes=read('pageNotes',[]),hideSaved;
+function noteCounts(){
+ for(const id of ['myNotes','drawerNotes'])$(id).textContent='我的记录'+(notes.length?' · '+notes.length:'');
+}
+function persistNotes(){
+ noteCounts();
+ try{localStorage.setItem(noteKey,JSON.stringify(notes));return true}catch{return false}
+}
+function markHere(){
+ const item=items[cur],box=document.createElement('div');
+ if(volume)box.innerHTML=sheets[at].html;
+ else for(const el of $('flow').querySelectorAll('p,figure,h2')){
+  const rect=el.getBoundingClientRect(),area=$('flow').getBoundingClientRect();
+  if(rect.bottom>area.top&&rect.top<area.bottom)box.append(el.cloneNode(true))
+ }
+ const quote=[...box.querySelectorAll('p,figcaption')].map(el=>el.textContent).join('\n')||item.title;
+ let offset=0;
+ if(volume)for(let j=at-1;j>=0&&sheets[j].i===cur;j--){
+  const d=document.createElement('div');d.innerHTML=sheets[j].html;
+  for(const el of d.querySelectorAll('p'))offset+=el.textContent.length;
+ }
+ const id=key(cur);
+ const idx=notes.findIndex(n=>n.id===id&&n.quote===quote&&n.offset===offset);
+ const n=idx<0?{id,title:item.title,quote,offset,page:volume?$('loc').textContent:'',picture:!!box.querySelector('figure')&&!box.querySelector('p'),comment:'',date:new Date().toLocaleDateString('zh-CN')}:notes.splice(idx,1)[0];
+ notes.unshift(n);
+ const saved=persistNotes();
+ $('savedMessage').textContent=saved?'已记下这一页':'仅临时保存，请复制';
+ $('savedHere').hidden=false;
+ clearTimeout(hideSaved);hideSaved=setTimeout(()=>$('savedHere').hidden=true,4500);
+}
+function noteText(n){return '《'+n.title+'》'+(n.page?'（当时页码 '+n.page+'）':'')+'\n'+(n.comment.trim()||'这里想再核对一下')+'\n原文摘录\n'+n.quote}
+async function copyNotes(text){
+ const status=$('nbStatus'),manual=$('manualCopy');
+ try{await navigator.clipboard.writeText(text);status.textContent='已复制，去微信粘贴发送即可。'}
+ catch{manual.hidden=false;manual.value=text;manual.focus();manual.select();status.textContent='请长按选中的文字复制。';manual.scrollIntoView({block:'center'})}
+}
+function openNotes(){
+ $('savedHere').hidden=true;$('drawer').close();
+ const list=$('nbList');list.replaceChildren();$('manualCopy').hidden=true;
+ $('copyAll').hidden=!notes.length;
+ $('nbStatus').textContent=notes.length?'':'读到想指出的地方，点一下上方的「记这里」。';
+ notes.forEach((n,index)=>{
+  const a=document.createElement('article');
+  a.innerHTML='<b>'+esc(n.title)+'</b><br><small>'+esc(n.date)+(n.page?'　记录时第 '+esc(n.page)+' 页':'')+'</small><details><summary>'+esc(n.quote.slice(0,42))+(n.quote.length>42?'…':'')+'</summary><blockquote>'+esc(n.quote)+'</blockquote></details><textarea rows="2" aria-label="补充说明" placeholder="想补充的话写在这里，自动保存"></textarea><small role="status"></small><div><button>复制这条</button><button>回原文</button><button>删除</button></div>';
+  const t=a.querySelector('textarea'),msg=t.nextElementSibling;
+  t.value=n.comment;t.oninput=()=>{n.comment=t.value;msg.textContent=persistNotes()?'已保存':'未能保存，请先复制'};
+  const [copy,back,remove]=a.querySelectorAll('button');
+  copy.onclick=()=>{copyNotes(noteText(n));$('notebook').scrollTop=0};
+  const i=items.findIndex((x,j)=>key(j)===n.id);back.hidden=i<0;
+  back.onclick=()=>go(i,n.picture?'picture':{offset:n.offset,quote:n.quote});
+  remove.onclick=()=>{if(confirm('删除这条记录？')){notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
+  list.append(a)
+ });
+ if(!$('notebook').open)$('notebook').showModal();
+ $('notebook').scrollTop=0
+}
+$('copyAll').onclick=()=>copyNotes(notes.map(noteText).join('\n\n'));
+$('markHere').onclick=markHere;
+noteCounts();
+
 history.scrollRestoration='manual';
 function route(){let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
 window.addEventListener('hashchange',route);route();
@@ -893,6 +992,6 @@ function shift(n){let i=page+n;if(!pics[i])return;if(off)flip.turnToPage(i);else
 $('left').onclick=()=>shift(-1);$('right').onclick=()=>shift(1);$('zoom').onclick=()=>zoom(page);$('jump').onclick=()=>{let p=pics[page];go(p.i,'picture')};
 let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if($('gallery').open&&!zoomed)makeAlbum()},240)});
 $('gallery').addEventListener('cancel',e=>{if(zoomed){e.preventDefault();zoomed.close()}});
-addEventListener('keydown',e=>{if(zoomed||$('drawer').open||e.altKey||e.ctrlKey)return;let dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!dir)return;if($('gallery').open)shift(dir);else if(cur>=0)turn(dir)});
+addEventListener('keydown',e=>{if($('notebook').open||zoomed||$('drawer').open||e.altKey||e.ctrlKey)return;let dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!dir)return;if($('gallery').open)shift(dir);else if(cur>=0)turn(dir)});
 onbeforeprint=()=>{$('print').innerHTML='<h1>外婆的回忆录</h1>'+items.map((x,i)=>content(i)).join('')};onafterprint=()=>{$('print').innerHTML=''};
 </script></body></html>

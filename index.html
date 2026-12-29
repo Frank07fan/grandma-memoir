@@ -557,10 +557,33 @@ body.reading{background:#e8e1d1;overflow:hidden}
 #notebook .entry .tracks audio{max-width:100%}
 
 #nbList .actions{animation:none}
+#talkStart{color:#943d30;border:1px solid #b26a55;background:#fff8ebed;padding:12px 20px}
+#talkFromBook{color:#943d30;font-weight:bold}
+#notebook.talking{width:min(96vw,620px);padding-bottom:8px}
+#notebook.talking #nbList{margin:0 18px}
+.talklinks,.topicRow{display:flex;justify-content:space-between;align-items:center}
+#nbList .talklinks button{font-size:17px;background:transparent;color:#854331;min-height:44px;padding:6px 0}
+#nbList .talklinks .primary{background:#274e42;color:white;padding:8px 18px;box-shadow:none}
+#nbList .seed{border-top:1px solid #dbccb6;padding-top:10px}
+.origin,.talktip{font-size:15px;color:#805f45}
+#nbList #sourceQuote{background:none;text-align:left;font:17px/1.6 KaiTi,serif;color:#68573e;padding:5px 0}
+#sourceQuote small{display:inline-block;text-decoration:underline;margin-left:6px}
+#nbList h3{font:bold 23px/1.55 KaiTi,serif;color:#24463b;margin:8px 0}
+#notebook .entry.answer{padding:0}
+#notebook .answer textarea{height:4em}
+.talktip{margin:8px 0}
+#nbList .topicRow,#nbList .idea{background:none;width:100%;padding:12px 0;color:#304b41;text-align:left;border-bottom:1px solid #dccbb7;border-radius:0}
+#nbList .idea span{display:block;font-size:17px;margin-top:6px;color:#85553d;white-space:pre-wrap;overflow-wrap:anywhere}
+#nbList .bundle{margin:16px 0 26px}
+.bundle .outline{margin-top:14px}
+.seed details{font-size:16px;overflow-wrap:anywhere}
+#notebook .answer .speak{background:#285447;color:white}
+@media(max-width:760px){.hero .actions{gap:7px}.hero .actions button,#talkStart{font-size:16px;padding:11px 10px;white-space:nowrap;letter-spacing:0}}
+@media(max-width:365px){.hero .actions button,#talkStart{font-size:15px;padding:10px 6px}.hero .actions{gap:5px}}
 </style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
 <header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button><button id="longScroll" onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
-<div><div class="kicker">江南往事</div><h1 id="title"></h1><div class="sub" id="by"></div><div class="actions"><button class="primary" id="start"></button><button class="outline" onclick="document.querySelector('.chron').scrollIntoView({behavior:off?'instant':'smooth'})">人生长卷</button></div><div id="resume" class="resume"></div></div></div>
+<div><div class="kicker">江南往事</div><h1 id="title"></h1><div class="sub" id="by"></div><div class="actions"><button class="primary" id="start"></button><button class="outline" onclick="document.querySelector('.chron').scrollIntoView({behavior:off?'instant':'smooth'})">人生长卷</button><button id="talkStart">聊往事</button></div><div id="resume" class="resume"></div></div></div>
 <div class="chron" style="scroll-margin-top:80px"><div class="row"><h2>人生长卷</h2><button onclick="toc()">全部篇目　→</button></div>
 <button class="era" onclick="go(27,&quot;登上塔基山前&quot;)"><span>儿时杭州</span><span class="story"><b>放学以后，满城跑</b><small>胡庆余堂的梅花鹿，后市街的天竺筷</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(1)"><span>高中三年</span><span class="story"><b>又见塔基山</b><small>从一场高中同学会说起</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(5,&quot;那天，十岁的妹妹&quot;)"><span>1958 年</span><span class="story"><b>去青年中学报到</b><small>妹妹送我上车，一个被包，一个网线袋</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(21)"><span>住校时光</span><span class="story"><b>从宿舍望出去</b><small>塔基山上，下雨天的愁与乐</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(31,&quot;共用客厅外的小天井&quot;)"><span>高中毕业</span><span class="story"><b>天井里的一声「拿图章」</b><small>杭州大学中文系的录取通知到了</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(43)"><span>晚年生活</span><span class="story"><b>台风来临前</b><small>女儿的一通电话，八个鸡蛋和八个土豆</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(36)"><span>家人相伴</span><span class="story"><b>这半年</b><small>从转院到重新迈出脚步</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><button class="era" onclick="go(42)"><span>重拾往事</span><span class="story"><b>我是个幸运的人</b><small>一千多天后，又打开了微博</small></span><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4l6 6-6 6"/></svg></button><div class="row"><button id="myNotes" onclick="openNotes()">我的记录</button><button onclick="albumOpen(0)">插图索引 <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div></div></section>
 <main id="reader" hidden></main>
@@ -573,7 +596,7 @@ body.reading{background:#e8e1d1;overflow:hidden}
 </dialog>
 <div id="savedHere" hidden><span role="status" id="savedMessage"></span><button onclick="openNotes()">查看或补充</button></div>
 <footer class="foot" hidden><div id="meter"></div><button id="prev">‹ 上一篇</button><button title="为当前篇目添加或取消书签" id="bookmark"></button><button id="size">字号</button><button id="loc" aria-label="当前篇页码，查看目录">1 / 1</button><button id="next">下一篇 ›</button></footer>
-<dialog class="drawer" id="drawer"><div class="row"><h2>目录</h2><button id="drawerNotes" onclick="openNotes()">我的记录</button><button onclick="$('drawer').close()">关闭 ✕</button></div><input id="q" type="search" placeholder="搜索篇名或正文" aria-label="搜全文"><select id="group" aria-label="按栏目筛选"></select><div class="row"><label><input type="checkbox" id="fav"> 我的书签</label><label><input type="checkbox" id="gaps"> 只看缺篇</label><span id="total"></span></div><div id="list"></div></dialog>
+<dialog class="drawer" id="drawer"><div class="row"><h2>目录</h2><button id="drawerNotes" onclick="openNotes()">我的记录</button><button onclick="$('drawer').close()">关闭 ✕</button></div><button id="talkFromBook">聊往事</button><input id="q" type="search" placeholder="搜索篇名或正文" aria-label="搜全文"><select id="group" aria-label="按栏目筛选"></select><div class="row"><label><input type="checkbox" id="fav"> 我的书签</label><label><input type="checkbox" id="gaps"> 只看缺篇</label><span id="total"></span></div><div id="list"></div></dialog>
 <dialog id="gallery"><div class="ghead row"><strong>画中往事</strong><button onclick="$('gallery').close()">合上画册 ✕</button></div><div id="mount"></div><div class="gfoot"><button id="left">‹ 上一幅</button><button id="zoom">放大看</button><button class="primary" id="jump">读这篇</button><button id="right">下一幅 ›</button></div></dialog>
 <div id="print" hidden></div>
 <script>
@@ -1038,7 +1061,7 @@ function releaseAudio(){stopMic();for(const url of playURLs.splice(0))URL.revoke
 $('notebook').addEventListener('close',releaseAudio);
 window.addEventListener('online',sendAudio);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic();else sendAudio()});
-function voiceControls(n,host){
+function voiceControls(n,host,beforeSave){
  const area=document.createElement('div');area.className='voice';
  area.innerHTML='<button class="speak"><svg width="21" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v4M8 23h8"/></svg><span>开始录音</span></button><p role="status">每段最多 3 分钟</p><label class="pick">选择已有录音<input hidden type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg"></label><div class="tracks"></div>';
  host.append(area);
@@ -1054,6 +1077,7 @@ function voiceControls(n,host){
  async function keep(blob){
   if(!blob||blob.size<=12){info.textContent='没有录到声音，请再试一次';return}
   if(blob.size>6291456){info.textContent='超过 6 MB，请选短一点的录音';return}
+  if(beforeSave)beforeSave();
   if(!notes.includes(n))return;
   const v={id:clipID()};voiceMemory.set(v.id,blob);
   (n.clips??=[]).push(v);persistNotes();
@@ -1114,7 +1138,7 @@ function markHere(){
   for(const el of d.querySelectorAll('p'))offset+=el.textContent.length;
  }
  const id=key(cur);
- const idx=notes.findIndex(n=>(!remote||n.uid)&&n.id===id&&n.quote===quote&&n.offset===offset);
+ const idx=notes.findIndex(n=>(!remote||n.uid)&&!n.topic&&n.id===id&&n.quote===quote&&n.offset===offset);
  const n=idx<0?{id,title:item.title,quote,offset,page:volume?$('loc').textContent:'',picture:!!box.querySelector('figure')&&!box.querySelector('p'),comment:'',date:new Date().toLocaleDateString('zh-CN')}:notes.splice(idx,1)[0];
  if(remote&&!n.uid)n.uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
  notes.unshift(n);
@@ -1131,6 +1155,7 @@ async function copyNotes(text){
  catch{manual.hidden=false;manual.value=text;manual.focus();manual.select();status.textContent='请长按选中的文字复制。';manual.scrollIntoView({block:'center'})}
 }
 function openNotes(active=null){
+ $('notebook').classList.remove('talking');
  releaseAudio();
  $('notebook').classList.toggle('editing',!!active);
  $('nbTitle').textContent=active?'记一笔':'我的记录';
@@ -1156,8 +1181,9 @@ function openNotes(active=null){
   const [copy,back,remove]=a.querySelectorAll('button');
   copy.onclick=()=>{copyNotes(noteText(n));$('notebook').scrollTop=0};
   const i=items.findIndex((x,j)=>key(j)===n.id);back.hidden=i<0;
-  back.onclick=()=>go(i,n.picture?'picture':{offset:n.offset,quote:n.quote});
+  back.onclick=()=>n.topic?askStory(topics.find(t=>t[0]===n.topic),n.step):go(i,n.picture?'picture':{offset:n.offset,quote:n.quote});
   remove.onclick=()=>{if(confirm(remote&&n.uid?'删除本机和后台的这条记录？以前的电脑备份会保留。':'删除这条记录？')){for(const v of n.clips||[]){voiceMemory.delete(v.id);voiceStore(v.id,null).catch(()=>{})}queueNote(n,true);notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
+  if(n.topic){back.textContent='接着聊';t.placeholder='写下回忆'}
   const actions=a.querySelector('.actions');
   const hint=document.createElement('p');hint.className='hint';
   hint.textContent=remote&&n.uid?'文字和录音自动发给家人，其他读者看不到。':'仅保存在此浏览器。';
@@ -1176,8 +1202,103 @@ $('copyAll').onclick=()=>copyNotes(notes.map(noteText).join('\n\n'));
 $('markHere').onclick=markHere;
 noteCounts();
 
+const topics=[["deer", 27, "儿时杭州", "放学去喂鹿", "在胡庆余堂进进出出用树叶喂梅花鹿", "放学铃一响，您从学校怎么走到胡庆余堂？", "喂鹿的树叶，您一般上哪儿找？", "玩到什么时候，您就知道该回家了？"], ["chopsticks", 27, "儿时杭州", "后市街的天竺筷", "在后市街南头手工业者家里，帮他们制作天竺筷。", "您头一回走进做天竺筷的人家，是怎么跟他们搭上话的？", "要是现在教我做，您会让我先学哪一道工序？", "那家人做活的时候，屋里能听到些什么声音？"], ["door", 30, "儿时杭州", "推开那扇木板门", "被风霜雨雪蚀成木质发白，且有破损木板门的大宅院", "从光复路那扇木板门进去，怎么走才能到您家？", "经过哪一户人家，您会停下来打个招呼？", "要是闭上眼睛，您还能想起院子里哪一种气味？"], ["farewell", 5, "塔基山岁月", "妹妹送我上车", "那天，十岁的妹妹送我上车。一个被包，一个网线袋。", "那天去少年宫广场的路上，您和妹妹是怎么分着拿行李的？", "车快开的时候，您还记得妹妹站在哪里吗？", "后来和妹妹再说起这一天，她还记得些什么？"], ["well", 20, "塔基山岁月", "清早的井台", "几十个学生围住个井圈，已经挤得密密麻麻的", "端着脸盆挤到井边，怎样才能打到水？", "人这么多，当时怎么认出自己的东西？", "早晨从井边往回走，接下来最惦记哪件事？"], ["rain", 21, "塔基山岁月", "雨落在塔基山", "雨丝编织成的雨帘，随着风向，一会儿飘到东边，一会儿拂到西边", "您写了门外的雨。要是转过身去，宿舍里的人都在做什么？", "那时候，有什么声音一听就知道雨下大了？", "雨一停，您最想往哪里去？"], ["teacher", 11, "塔基山岁月", "数学课上的张老师", "常常穿着半长的黑色外衣，待学生非常和气", "假如只听声音，您能认出张老师吗？他平常怎样叫同学起来回答问题？", "碰上学生答不出来的时候，他会怎么做？", "现在要跟他再聊几句，您想说什么？"], ["garden", 24, "塔基山岁月", "班里的那块地", "看看不大，但劳动起来，一垄一垄的没个完。", "那块地里的活，哪一样是您后来才学会的？", "当初是谁教的？还记得对方怎么示范吗？", "有没有哪一次，您吃到了自己种出来的东西？"], ["box", 31, "家里的人", "跟妈妈糊纸盒", "我呢，还是跟妈妈一起糊纸盒", "那时候您和妈妈糊纸盒，坐在家里什么地方？", "一张纸变成一个盒子，您和妈妈是怎么分工的？", "收到录取通知书那天晚上，家里还有人说起这件事吗？"], ["university", 31, "走出校门", "第二次报到", "你被我校中文系录取，", "去青年中学报到是妹妹送的。去杭州大学那一次，您是怎么去的？", "上大学时，您带了什么高中时没有的东西？", "在大学里，第一位跟您说话的同学，您还有印象吗？"], ["reunion", 1, "重逢与牵挂", "同学会上的声音", "正在举行一群40后的高中同学会。", "同学会那天，谁一开口就让您想起了读书的时候？", "同学们怎么互相称呼？还叫不叫从前的名字？", "散席回家后，哪一句话还留在您心里？"], ["storm", 43, "重逢与牵挂", "一张报平安的照片", "八个鸡蛋和八个土豆煮好了，水桶也满了", "那天您想拍张照片让女儿放心，后来她怎么说的？", "女儿小时候，碰到台风天，您又是怎么照看她的？", "她现在叮嘱您的话里，有没有一句特别像您当年说的？"], ["writing", 42, "重逢与牵挂", "又打开了微博", "没想到打开页面，说我已经有一千多天没来过了。", "那天又想动笔，最先浮上心头的是哪件事？", "平时一段往事忽然冒出来，您习惯怎么把它记住？", "有哪一件小事，您一直觉得不够写一篇文章，却很想让家里人知道？"]];
+const answered=(t,k)=>notes.find(n=>n.topic===t[0]&&n.step===k);
+function dailyTopic(){
+ const now=new Date(),month=now.getMonth()+1,day=now.getDate(),stamp=[now.getFullYear(),month,day].join('-');
+ const old=read('dailyTopic',{}),same=topics.find(t=>t[0]===old.id);
+ if(same&&old.stamp===stamp)return same;
+ const seasonal={1:'reunion',2:'door',3:'garden',4:'deer',5:'box',6:'rain',7:'university',8:'storm',9:'farewell',10:'teacher',11:'well',12:'writing'};
+ const first=topics.findIndex(t=>t[0]===seasonal[month]);
+ const cycle=topics.map((_,j)=>topics[(first+day-1+j)%topics.length]);
+ const t=cycle.find(x=>!answered(x,0))||cycle.find(x=>[0,1,2].some(k=>!answered(x,k)))||cycle[0];
+ save('dailyTopic',{stamp,id:t[0]});return t
+}
+function talkShell(title){
+ if(recording){stopMic();return null}
+ releaseAudio();$('drawer').close();
+ const d=$('notebook');d.classList.add('editing','talking');
+ $('nbTitle').textContent=title;
+ d.querySelector('.row button').textContent='先聊到这儿';
+ $('manualCopy').hidden=true;
+ const list=$('nbList');list.replaceChildren();
+ if(!d.open)d.showModal();
+ d.scrollTop=0;return list
+}
+function talkMap(){
+ const list=talkShell('想聊点什么？');if(!list)return;
+ list.innerHTML='<div class="talklinks"><button onclick="askStory(dailyTopic())">今天一问</button><button onclick="storyPile()">我的素材</button></div>';
+ let section='';
+ for(const t of topics){
+  if(t[2]!==section){section=t[2];const h=document.createElement('h3');h.textContent=section;list.append(h)}
+  const b=document.createElement('button');b.className='topicRow';
+  const total=[0,1,2].filter(k=>answered(t,k)).length;
+  b.innerHTML='<span>'+esc(t[3])+'</span><small>'+(total?'已聊 '+total+' 句':'聊一聊')+'</small>';
+  b.onclick=()=>askStory(t);list.append(b)
+ }
+}
+function storyPile(){
+ const list=talkShell('我的素材');if(!list)return;
+ list.innerHTML='<div class="talklinks"><button onclick="talkMap()">选个话题</button><button onclick="askStory(dailyTopic())">今天一问</button></div>';
+ const saved=topics.filter(t=>notes.some(n=>n.topic===t[0]));
+ if(!saved.length)list.insertAdjacentHTML('beforeend','<p>写一句话，或录一段声音，都会按话题留在这里。</p>');
+ for(const t of saved){
+  const block=document.createElement('section');block.className='bundle';
+  block.innerHTML='<h3>'+esc(t[3])+'</h3><small>故事提纲 · 按问题整理</small>';
+  let text=t[3]+'\n摘自《'+items[t[1]].title+'》\n'+t[4]+'\n';
+  for(let k=0;k<3;k++){
+   const n=answered(t,k);
+   const b=document.createElement('button');b.className='idea';
+   const voice=n?.clips?.length?'录音 '+n.clips.length+' 段':'';
+   b.innerHTML='<b>'+esc(t[5+k])+'</b><span>'+esc(n?[n.comment,voice].filter(Boolean).join('　'):'还可以聊聊这句')+'</span>';
+   b.onclick=()=>askStory(t,k);block.append(b);
+   if(n)text+='\n'+t[5+k]+'\n'+n.comment+(voice?'（'+voice+'）':'')+'\n'
+  }
+  const download=document.createElement('button');download.className='outline';download.textContent='保存文字提纲';
+  download.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));a.download=t[3]+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+  block.append(download);list.append(block)
+ }
+}
+function askStory(t=dailyTopic(),step){
+ const list=talkShell('聊往事');if(!list)return;
+ const [id,i,stage,name,excerpt,...questions]=t;
+ let k=step??[0,1,2].find(j=>!answered(t,j))??0;
+ const q=questions[k],src=items[i];
+ const old=answered(t,k);
+ const n=old||{topic:id,step:k,id:key(i),title:'聊往事 · '+name,quote:q+'\n\n《'+src.title+'》\n'+excerpt,offset:src.body.replace(/\n/g,'').indexOf(excerpt),comment:'',date:new Date().toLocaleDateString('zh-CN'),page:'',uid:remote?clipID():undefined};
+ list.innerHTML='<div class="talklinks"><button id="pickTopic">选个话题</button><button onclick="storyPile()">我的素材</button></div><div class="seed"><div class="origin">'+(t===dailyTopic()?'今天一问 · ':'')+esc(stage)+'　'+(k+1)+' / 3</div><button id="sourceQuote" title="回到这段原文">「'+esc(excerpt)+'」<small>看原文</small></button><h3>'+esc(q)+'</h3></div><div class="entry answer"><label class="pencil">在这里写字<textarea aria-label="写下回忆" maxlength="5000" placeholder="点这里写，也可以直接录音"></textarea></label><small id="talkState" role="status"></small><div id="talkVoice"></div><p class="hint">'+(remote?'文字和录音会自动发给家人。':'本地试读，回答只存在这个浏览器。')+'</p></div><div class="talklinks footTalk"><button id="skipTalk">换个话题</button><button id="nextTalk" class="primary">'+(k<2?'接着聊':'看看提纲')+'</button></div><p class="talktip">问题选自原文线索，不想答的可以跳过。</p>';
+ $('sourceQuote').onclick=()=>go(i,excerpt);
+ $('pickTopic').onclick=talkMap;
+ $('skipTalk').onclick=()=>askStory(topics[(topics.indexOf(t)+1)%topics.length]);
+ $('nextTalk').onclick=()=>k<2?askStory(t,k+1):storyPile();
+ const area=list.querySelector('textarea'),status=$('talkState');
+ area.value=n.comment;
+ if(n.uid)status.id='sync-'+n.uid;
+ if(old)status.textContent=remote&&n.uid?(pending.has(n.uid)?'待发送':'已送达家人'):'已保存在本机';
+ function startAnswer(){
+  if(!notes.includes(n)){notes.unshift(n);queueNote(n);persistNotes();status.textContent=remote?'正在发送…':'已保存在本机';return true}
+  return false
+ }
+ area.oninput=()=>{
+  n.comment=area.value;
+  if(!n.comment.trim()&&!notes.includes(n))return;
+  if(!notes.includes(n))notes.unshift(n);
+  queueNote(n,false,900);
+  const ok=persistNotes();
+  status.textContent=remote?'正在保存…':ok?'已保存在本机':'浏览器未保存，请勿关闭'
+ };
+ area.onblur=flushNotes;
+ voiceControls(n,$('talkVoice'),startAnswer);
+ if(!remote&&n.uid){area.readOnly=true;$('talkVoice').hidden=true}
+ const last=answered(t,k-1);
+ if(last&&last.comment){const prev=document.createElement('details');prev.innerHTML='<summary>上一句，您说……</summary><p>'+esc(last.comment)+'</p>';list.querySelector('.seed h3').before(prev)}
+}
+$('talkStart').onclick=()=>askStory();
+$('talkFromBook').onclick=()=>askStory(topics.find(t=>t[1]===cur)||dailyTopic());
+$('notebook').addEventListener('close',()=>$('notebook').classList.remove('talking'));
+
 history.scrollRestoration='manual';
-function route(){let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
+function route(){if(location.hash==='#talk'){go(-1,0,false);askStory();return}let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
 window.addEventListener('hashchange',route);route();
 function zoom(j){let ps=new PhotoSwipe({dataSource:pics.map(p=>({src:p.src,width:p.w,height:p.h,alt:p.caption})),index:j,appendToEl:$('gallery').open?$('gallery'):document.body,showHideAnimationType:off?'none':'fade',closeTitle:'关闭',zoomTitle:'缩放',arrowPrevTitle:'上一幅',arrowNextTitle:'下一幅',wheelToZoom:true});zoomed=ps;ps.on('destroy',()=>{zoomed=null});ps.init()}
 function gUpdate(i){page=i;$('left').disabled=!i;$('right').disabled=i===pics.length-1}

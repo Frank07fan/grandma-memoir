@@ -528,8 +528,37 @@ body.reading{background:#e8e1d1;overflow:hidden}
 @media(max-width:760px){#savedHere{top:60px}.bar #markHere{padding:9px 7px}body.reading .bar .logo{white-space:nowrap}}
 @media(max-width:365px){body.reading .bar button svg{display:none}body.reading .bar{padding:0 4px}body.reading .bar .logo{font-size:14px}}
 @media print{#savedHere,#notebook,#markHere,#myNotes{display:none!important}}
+#notebook{max-height:90vh;max-height:90dvh}
+#notebook .entry{padding:14px 16px 18px;border-top:0}
+#notebook .entry .pencil{display:block;font-weight:bold;margin:8px 0 4px;color:#294c41}
+#notebook .entry textarea{font-size:19px;line-height:1.5;display:block;border-color:#9b8d72}
+#notebook .voice .speak{color:white;background:#285447;display:flex;gap:9px;align-items:center;justify-content:center;width:100%;font-size:21px;padding:12px;margin-top:14px}
+#notebook .voice .live{background:#993c30}
+.voice p,.pick{display:block;text-align:center;margin:6px 0;font-size:16px;color:#705e4e}
+.pick{cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:5px}
+.tracks audio{display:block;width:100%;margin:6px 0 12px}
+#nbList .entry{padding-left:0;padding-right:0}
+#nbList .entry summary{font-size:16px;color:#725746;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notebook.editing #copyAll,#notebook.editing>p,#notebook.editing #nbStatus{display:none}
+#notebook.editing #nbList{margin:0 20px}
+#notebook.editing #nbList article{padding-top:10px}
+#nbList .actions{margin-top:14px;display:flex;justify-content:space-between}
+#nbList .actions button{font-size:16px}
+#nbList .hint{font-size:15px;color:#735c45;margin:8px 0}
+@media print{.voice{display:none}}
+
+#nbList .entry textarea{height:5em;min-height:4em;font-weight:normal}
+#nbList .actions button{color:#784739;opacity:1}
+#nbList .actions button:first-child+button{color:#284d41}
+#nbList .actions{margin-top:4px}
+#nbList .entry summary{margin:3px 0 6px}
+#nbList .voice .speak{margin-top:9px}
+#notebook .entry .pencil{margin-top:4px}
+#notebook .entry .tracks audio{max-width:100%}
+
+#nbList .actions{animation:none}
 </style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
-<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记这里</button><button id="longScroll" onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
+<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button><button id="longScroll" onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
 <div><div class="kicker">江南往事</div><h1 id="title"></h1><div class="sub" id="by"></div><div class="actions"><button class="primary" id="start"></button><button class="outline" onclick="document.querySelector('.chron').scrollIntoView({behavior:off?'instant':'smooth'})">人生长卷</button></div><div id="resume" class="resume"></div></div></div>
 <div class="chron" style="scroll-margin-top:80px"><div class="row"><h2>人生长卷</h2><button onclick="toc()">全部篇目　→</button></div>
@@ -537,7 +566,7 @@ body.reading{background:#e8e1d1;overflow:hidden}
 <main id="reader" hidden></main>
 <dialog id="notebook" aria-labelledby="nbTitle">
 <div class="row"><strong id="nbTitle">我的记录</strong><button onclick="$('notebook').close()">关闭</button></div>
-<p>仅保存在这个浏览器，清理缓存和网站数据前请先复制到微信保存。不会自动发给家人。</p>
+<p>离线版只保存在这个浏览器，清理网站数据会丢失记录。</p>
 <button class="primary" id="copyAll">复制全部记录</button>
 <span id="nbStatus" role="status"></span><div id="nbList"></div>
 <textarea id="manualCopy" hidden readonly aria-label="长按复制记录"></textarea>
@@ -954,6 +983,7 @@ async function flushNotes(){
   }catch{updateLabel(uid,false)}finally{clearTimeout(timeout)}
  }
  sending=false;
+ sendAudio();
  if(pending.size){clearTimeout(retryTimer);retryTimer=setTimeout(flushNotes,again?100:20000)}
 }
 if(remote){
@@ -962,8 +992,103 @@ if(remote){
  addEventListener('pagehide',flushNotes);
  document.addEventListener('visibilitychange',flushNotes);
  queueMicrotask(flushNotes);
- $('markHere').textContent='发给家人';
- $('notebook').querySelector('p').textContent='点「发给家人」会送出当前页原文。补充内容也会自动发送。标为「仅本机」的旧记录不会上传。';
+ $('markHere').textContent='记一笔';
+ $('notebook').querySelector('p').textContent='点「记一笔」会送出当前页原文。文字和录音也会自动发送。标为「仅本机」的旧记录不会上传。';
+}
+
+const clipID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const voiceMemory=new Map(),uploads=new Set(),playURLs=[];
+let recording=null;
+function voiceStore(key,blob){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('memoir-clips',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('clips');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('clips',blob===undefined?'readonly':'readwrite'),store=tx.objectStore('clips');
+   const result=blob===undefined?store.get(key):blob===null?store.delete(key):store.put(blob,key);
+   tx.oncomplete=()=>{db.close();resolve(result.result)};
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+const getClip=async id=>voiceMemory.get(id)||await voiceStore(id);
+function clipStatus(v){
+ const el=$('clip-'+v.id);
+ if(el)el.textContent=v.done?'录音已送达家人':v.error||(!remote?(v.temporary?'浏览器未保存，请勿关闭':'录音已保存在本机'):v.temporary?'尚未送达，请勿关闭':'录音待发送，联网后自动重试')
+}
+async function uploadClip(n,v){
+ if(!remote||!n.uid||v.done||uploads.has(v.id)||pending.has(n.uid)||!notes.includes(n))return;
+ uploads.add(v.id);
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),45000);
+ try{
+  const blob=await getClip(v.id);
+  if(!blob){v.error='找不到本机录音';return}
+  const el=$('clip-'+v.id);if(el)el.textContent='录音发送中，请稍候…';
+  const r=await fetch(endpoint+'/voice',{method:'POST',body:blob,headers:{'content-type':'application/octet-stream','x-note':n.uid,'x-clip':v.id},signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(r.status===415){v.error='格式不支持，请换一段录音';return}
+  if(!r.ok||!(await r.json()).ok)throw Error();
+  v.done=true;delete v.error;persistNotes()
+ }catch{if(notes.includes(n))setTimeout(()=>uploadClip(n,v),30000)}
+ finally{clearTimeout(timer);uploads.delete(v.id);clipStatus(v)}
+}
+function sendAudio(){for(const n of notes)for(const v of n.clips||[])uploadClip(n,v)}
+function stopMic(){if(recording)recording.stop()}
+function releaseAudio(){stopMic();for(const url of playURLs.splice(0))URL.revokeObjectURL(url)}
+$('notebook').addEventListener('close',releaseAudio);
+window.addEventListener('online',sendAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic();else sendAudio()});
+function voiceControls(n,host){
+ const area=document.createElement('div');area.className='voice';
+ area.innerHTML='<button class="speak"><svg width="21" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v4M8 23h8"/></svg><span>开始录音</span></button><p role="status">每段最多 3 分钟</p><label class="pick">选择已有录音<input hidden type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg"></label><div class="tracks"></div>';
+ host.append(area);
+ const btn=area.querySelector('button'),label=btn.querySelector('span'),info=area.querySelector('p'),input=area.querySelector('input'),tracks=area.querySelector('.tracks');
+ async function track(v){
+  const line=document.createElement('div');line.innerHTML='<small id="clip-'+v.id+'"></small><audio controls preload="metadata"></audio>';tracks.append(line);
+  clipStatus(v);
+  const blob=await getClip(v.id).catch(()=>null);
+  if(!blob||!line.isConnected){line.querySelector('audio').remove();return}
+  const url=URL.createObjectURL(blob);playURLs.push(url);line.querySelector('audio').src=url
+ }
+ for(const v of n.clips||[])track(v);
+ async function keep(blob){
+  if(!blob||blob.size<=12){info.textContent='没有录到声音，请再试一次';return}
+  if(blob.size>6291456){info.textContent='超过 6 MB，请选短一点的录音';return}
+  if(!notes.includes(n))return;
+  const v={id:clipID()};voiceMemory.set(v.id,blob);
+  (n.clips??=[]).push(v);persistNotes();
+  try{await voiceStore(v.id,blob);voiceMemory.delete(v.id)}catch{v.temporary=true}
+  persistNotes();track(v);uploadClip(n,v);
+  info.textContent='录好了，点下方播放就能听';
+  if(area.isConnected)tracks.lastElementChild?.scrollIntoView({block:'nearest'})
+ }
+ input.onchange=async()=>{if(input.files[0]&&!recording&&(n.clips||[]).length<10)await keep(input.files[0]);else info.textContent='请先停止录音，每页最多 10 段';input.value=''};
+ const fallback=()=>{info.textContent='如果无法录音，请用手机录音机录好，再点「选择已有录音」。'};
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){btn.hidden=true;fallback();area.querySelector('.pick').classList.add('speak')}
+ btn.onclick=async()=>{
+  if(recording){stopMic();return}
+  if(n.clips?.length>=10){info.textContent='这一页已录满 10 段';return}
+  let stream,timer;
+  btn.disabled=true;info.textContent='请允许使用麦克风';
+  try{
+   document.querySelectorAll('audio').forEach(x=>x.pause());
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(!area.isConnected||!$('notebook').open||recording){stream.getTracks().forEach(t=>t.stop());return}
+   let rec;const chunks=[];
+   try{rec=new MediaRecorder(stream,{audioBitsPerSecond:48000})}catch{rec=new MediaRecorder(stream)}
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   rec.onstop=()=>{
+    clearInterval(timer);stream.getTracks().forEach(t=>t.stop());recording=null;
+    label.textContent='再录一段';btn.classList.remove('live');input.disabled=false;
+    keep(new Blob(chunks,{type:chunks[0]?.type||rec.mimeType}))
+   };
+   rec.start();recording={stop:()=>{if(rec.state!=='inactive')rec.stop()}};
+   label.textContent='停止并保存';btn.classList.add('live');input.disabled=true;
+   const start=Date.now();info.textContent='正在录音 00:00';
+   timer=setInterval(()=>{let s=Math.floor((Date.now()-start)/1000);info.textContent='正在录音 0'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=180)stopMic()},500)
+  }catch{stream?.getTracks().forEach(t=>t.stop());fallback()}
+  finally{btn.disabled=false}
+ }
 }
 
 const noteKey='memoir1.pageNotes';
@@ -997,8 +1122,7 @@ function markHere(){
  queueNote(n);
  const saved=persistNotes();
  $('savedMessage').textContent=remote?(saved?'正在发送…':'发送中，请勿关闭'):saved?'已记下这一页':'仅临时保存，请复制';
- $('savedHere').hidden=false;
- clearTimeout(hideSaved);hideSaved=setTimeout(()=>$('savedHere').hidden=true,4500);
+ openNotes(n);
 }
 function noteText(n){return '《'+n.title+'》'+(n.page?'（当时页码 '+n.page+'）':'')+'\n'+(n.comment.trim()||'这里想再核对一下')+'\n原文摘录\n'+n.quote}
 async function copyNotes(text){
@@ -1006,18 +1130,23 @@ async function copyNotes(text){
  try{await navigator.clipboard.writeText(text);status.textContent='已复制，去微信粘贴发送即可。'}
  catch{manual.hidden=false;manual.value=text;manual.focus();manual.select();status.textContent='请长按选中的文字复制。';manual.scrollIntoView({block:'center'})}
 }
-function openNotes(){
+function openNotes(active=null){
+ releaseAudio();
+ $('notebook').classList.toggle('editing',!!active);
+ $('nbTitle').textContent=active?'记一笔':'我的记录';
+ $('notebook').querySelector('.row button').textContent=active?'继续读':'关闭';
  $('savedHere').hidden=true;$('drawer').close();
  const list=$('nbList');list.replaceChildren();$('manualCopy').hidden=true;
  $('copyAll').hidden=!notes.length;
- $('nbStatus').textContent=notes.length?'':remote?'读到想指出的地方，点一下上方的「发给家人」。':'读到想指出的地方，点一下上方的「记这里」。';
+ $('nbStatus').textContent=notes.length?'':remote?'读到想指出的地方，点一下上方的「记一笔」。':'读到想指出的地方，点一下上方的「记一笔」。';
  notes.forEach((n,index)=>{
-  const a=document.createElement('article');
-  a.innerHTML='<b>'+esc(n.title)+'</b><br><small>'+esc(n.date)+(n.page?'　记录时第 '+esc(n.page)+' 页':'')+'</small><details><summary>'+esc(n.quote.slice(0,42))+(n.quote.length>42?'…':'')+'</summary><blockquote>'+esc(n.quote)+'</blockquote></details><textarea rows="2" aria-label="补充说明" placeholder="想补充的话写在这里，自动保存"></textarea><small role="status"></small><div><button>复制这条</button><button>回原文</button><button>删除</button></div>';
-  const t=a.querySelector('textarea'),msg=t.nextElementSibling;
+  if(active&&active!==n)return;
+  const a=document.createElement('article');a.className='entry';
+  a.innerHTML='<b>'+esc(n.title)+'</b><br><small>'+esc(n.date)+(n.page?'　记录时第 '+esc(n.page)+' 页':'')+'</small><details><summary>'+esc(n.quote.slice(0,42))+(n.quote.length>42?'…':'')+'</summary><blockquote>'+esc(n.quote)+'</blockquote></details><label class="pencil">在这里写字<textarea rows="3" aria-label="补充说明" placeholder="点这里，写下想说的话…"></textarea></label><small role="status"></small><div class="actions"><button>复制这条</button><button>回原文</button><button>删除</button></div>';
+  const t=a.querySelector('textarea'),msg=t.parentElement.nextElementSibling;
   t.value=n.comment;t.maxLength=5000;
   if(remote){
-   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'已送达家人'):'仅本机';
+   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'本页已送达家人'):'仅本机';
    if(n.uid)msg.id='sync-'+n.uid;
   }
   t.onblur=()=>{if(remote&&n.uid)flushNotes()};
@@ -1028,7 +1157,16 @@ function openNotes(){
   copy.onclick=()=>{copyNotes(noteText(n));$('notebook').scrollTop=0};
   const i=items.findIndex((x,j)=>key(j)===n.id);back.hidden=i<0;
   back.onclick=()=>go(i,n.picture?'picture':{offset:n.offset,quote:n.quote});
-  remove.onclick=()=>{if(confirm(remote&&n.uid?'删除本机和后台的这条记录？以前的电脑备份会保留。':'删除这条记录？')){queueNote(n,true);notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
+  remove.onclick=()=>{if(confirm(remote&&n.uid?'删除本机和后台的这条记录？以前的电脑备份会保留。':'删除这条记录？')){for(const v of n.clips||[]){voiceMemory.delete(v.id);voiceStore(v.id,null).catch(()=>{})}queueNote(n,true);notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
+  const actions=a.querySelector('.actions');
+  const hint=document.createElement('p');hint.className='hint';
+  hint.textContent=remote&&n.uid?'文字和录音自动发给家人，其他读者看不到。':'仅保存在此浏览器。';
+  actions.before(hint);
+  if(!remote||n.uid){
+   const slot=document.createElement('div');hint.before(slot);
+   voiceControls(n,slot);
+  }
+  if(active){copy.hidden=true;back.textContent='查看所有记录';back.onclick=()=>openNotes()}
   list.append(a)
  });
  if(!$('notebook').open)$('notebook').showModal();

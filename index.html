@@ -984,9 +984,9 @@ function queueNote(n,deleted=false,delay=0){
 function updateLabel(uid,ok){
  const label=document.getElementById('sync-'+uid);
  const retry=notes.find(n=>n.uid===uid)?.temporary?'尚未送达，请勿关闭':'待发送，联网后重试';
- if(label)label.textContent=ok?'已送达家人':retry;
+ if(label)label.textContent=ok?'已发给珀珀':retry;
  if($('notebook').open&&!label)$('nbStatus').textContent=ok?'已同步删除':'删除待同步';
- if(uid===shownUID)$('savedMessage').textContent=ok?'已送达家人':retry
+ if(uid===shownUID)$('savedMessage').textContent=ok?'已发给珀珀':retry
 }
 async function flushNotes(){
  if(!remote)return;
@@ -1038,7 +1038,7 @@ function voiceStore(key,blob){
 const getClip=async id=>voiceMemory.get(id)||await voiceStore(id);
 function clipStatus(v){
  const el=$('clip-'+v.id);
- if(el)el.textContent=v.done?'录音已送达家人':v.error||(!remote?(v.temporary?'浏览器未保存，请勿关闭':'录音已保存在本机'):v.temporary?'尚未送达，请勿关闭':'录音待发送，联网后自动重试')
+ if(el)el.textContent=v.done?'录音已发给珀珀':v.error||(!remote?(v.temporary?'浏览器未保存，请勿关闭':'录音已保存在本机'):v.temporary?'尚未送达，请勿关闭':'录音待发送，联网后自动重试')
 }
 async function uploadClip(n,v){
  if(!remote||!n.uid||v.done||uploads.has(v.id)||pending.has(n.uid)||!notes.includes(n))return;
@@ -1171,7 +1171,7 @@ function openNotes(active=null){
   const t=a.querySelector('textarea'),msg=t.parentElement.nextElementSibling;
   t.value=n.comment;t.maxLength=5000;
   if(remote){
-   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'本页已送达家人'):'仅本机';
+   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'本页已发给珀珀'):'仅本机';
    if(n.uid)msg.id='sync-'+n.uid;
   }
   t.onblur=()=>{if(remote&&n.uid)flushNotes()};
@@ -1186,7 +1186,7 @@ function openNotes(active=null){
   if(n.topic){back.textContent='接着聊';t.placeholder='写下回忆'}
   const actions=a.querySelector('.actions');
   const hint=document.createElement('p');hint.className='hint';
-  hint.textContent=remote&&n.uid?'文字和录音自动发给家人，其他读者看不到。':'仅保存在此浏览器。';
+  hint.textContent=remote&&n.uid?'文字和录音自动发给珀珀，其他读者看不到。':'仅保存在此浏览器。';
   actions.before(hint);
   if(!remote||n.uid){
    const slot=document.createElement('div');hint.before(slot);
@@ -1266,7 +1266,7 @@ function askStory(t=dailyTopic(),step){
  const q=questions[k],src=items[i];
  const old=answered(t,k);
  const n=old||{topic:id,step:k,id:key(i),title:'聊往事 · '+name,quote:q+'\n\n《'+src.title+'》\n'+excerpt,offset:src.body.replace(/\n/g,'').indexOf(excerpt),comment:'',date:new Date().toLocaleDateString('zh-CN'),page:'',uid:remote?clipID():undefined};
- list.innerHTML='<div class="talklinks"><button id="pickTopic">选个话题</button><button onclick="storyPile()">我的素材</button></div><div class="seed"><div class="origin">'+(t===dailyTopic()?'今天一问 · ':'')+esc(stage)+'　'+(k+1)+' / 3</div><button id="sourceQuote" title="回到这段原文">「'+esc(excerpt)+'」<small>看原文</small></button><h3>'+esc(q)+'</h3></div><div class="entry answer"><label class="pencil">在这里写字<textarea aria-label="写下回忆" maxlength="5000" placeholder="点这里写，也可以直接录音"></textarea></label><small id="talkState" role="status"></small><div id="talkVoice"></div><p class="hint">'+(remote?'文字和录音会自动发给家人。':'本地试读，回答只存在这个浏览器。')+'</p></div><div class="talklinks footTalk"><button id="skipTalk">换个话题</button><button id="nextTalk" class="primary">'+(k<2?'接着聊':'看看提纲')+'</button></div><p class="talktip">问题选自原文线索，不想答的可以跳过。</p>';
+ list.innerHTML='<div class="talklinks"><button id="pickTopic">选个话题</button><button onclick="storyPile()">我的素材</button></div><div class="seed"><div class="origin">'+(t===dailyTopic()?'今天一问 · ':'')+esc(stage)+'　'+(k+1)+' / 3</div><button id="sourceQuote" title="回到这段原文">「'+esc(excerpt)+'」<small>看原文</small></button><h3>'+esc(q)+'</h3></div><div class="entry answer"><label class="pencil">在这里写字<textarea aria-label="写下回忆" maxlength="5000" placeholder="点这里写，也可以直接录音"></textarea></label><small id="talkState" role="status"></small><div id="talkVoice"></div><p class="hint">'+(remote?'文字和录音会自动发给珀珀。':'本地试读，回答只存在这个浏览器。')+'</p></div><div class="talklinks footTalk"><button id="skipTalk">换个话题</button><button id="nextTalk" class="primary">'+(k<2?'接着聊':'看看提纲')+'</button></div><p class="talktip">问题选自原文线索，不想答的可以跳过。</p>';
  $('sourceQuote').onclick=()=>go(i,excerpt);
  $('pickTopic').onclick=talkMap;
  $('skipTalk').onclick=()=>askStory(topics[(topics.indexOf(t)+1)%topics.length]);
@@ -1274,7 +1274,7 @@ function askStory(t=dailyTopic(),step){
  const area=list.querySelector('textarea'),status=$('talkState');
  area.value=n.comment;
  if(n.uid)status.id='sync-'+n.uid;
- if(old)status.textContent=remote&&n.uid?(pending.has(n.uid)?'待发送':'已送达家人'):'已保存在本机';
+ if(old)status.textContent=remote&&n.uid?(pending.has(n.uid)?'待发送':'已发给珀珀'):'已保存在本机';
  function startAnswer(){
   if(!notes.includes(n)){notes.unshift(n);queueNote(n);persistNotes();status.textContent=remote?'正在发送…':'已保存在本机';return true}
   return false

@@ -1453,14 +1453,15 @@ async function showBalance(){
  const box=$('aiBalance');if(!box||!interviewToken)return;
  const seq=++usageSerial;
  try{
-  const {followup:q,transcribe:v}=await interviewRequest('usage','');
+  const {percent,paused,voicePaused}=await interviewRequest('usage','');
   if(!box.isConnected||seq!==usageSerial)return;
-  if(![q,v].every(n=>Number.isInteger(n)&&n>=0))throw Error();
-  box.innerHTML='本月还能收到 AI 回复 <b>'+q+'</b> 次'+'<span>录音转文字还剩 '+v+' 次 · 每月 1 日更新</span>';
-  if(!q||!v)box.insertAdjacentHTML('beforeend','<span>'+(!q?'本月 AI 回复已用完。':'')+(!v?'本月录音转文字已用完。':'')+'仍能写字、保存录音。</span>')
+  if(!Number.isInteger(percent)||percent<0||percent>100)throw Error();
+  const label=paused?'本月 AI 暂停了':voicePaused?'本月还可以打字聊':'本月 AI 额度约剩 <b>'+(percent||'不到 1')+'%</b>';
+  const hint=paused?'仍可写字、保存录音':voicePaused?'录音仍可保存':percent>=25?'放心聊':percent>=10?'还能接着聊':'剩得不多了';
+  box.innerHTML=label+'<span><progress aria-label="本月剩余额度" style="width:32%;height:12px;margin-right:8px;accent-color:'+(percent<10?'#a14930':'#356754')+'" max="100" value="'+percent+'"></progress>'+hint+' · 每月 1 日更新</span>'
  }catch{
   if(!box.isConnected||seq!==usageSerial)return;
-  box.innerHTML='暂时查不到剩余次数 <button>再查一次</button>';box.querySelector('button').onclick=showBalance
+  box.innerHTML='暂时查不到剩余额度 <button>再查一次</button>';box.querySelector('button').onclick=showBalance
  }
 }
 function askStory(t,focusStep){
@@ -1471,7 +1472,7 @@ function askStory(t,focusStep){
  save('lastChat',id);
  const draft=chatDrafts.get(id)||{text:'',blob:null};chatDrafts.set(id,draft);
  list.innerHTML='<nav><button id="pickTopic">换话题</button><button id="sourceQuote">'+esc(t[3])+'</button><button id="pile">我的素材</button></nav><div class="aiBalance" id="aiBalance" role="status"></div><section id="thread" aria-label="对话记录"></section><div class="composer"><div id="clipPreview" hidden><audio controls></audio><button id="discard">取消录音</button></div><div class="composeRow"><button id="mic" aria-label="录音">录音</button><textarea rows="1" id="say" maxlength="5000" placeholder="在这里写字" aria-label="输入消息"></textarea><button id="deliver">发送</button></div><div class="guide"><small id="sayHint" role="status"></small><label>选录音<input id="fileTalk" type="file" accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg" hidden></label></div></div>';
- if(ai){$('aiBalance').textContent='正在查本月剩余次数…';showBalance()}
+ if(ai){$('aiBalance').textContent='正在查本月剩余额度…';showBalance()}
  else $('aiBalance').textContent='这里是预设问题，AI 未开启。';
  const stream=$('thread'),area=$('say'),hint=$('sayHint'),btn=$('deliver'),mic=$('mic'),preview=$('clipPreview'),file=$('fileTalk');
  const normal=remote?'点一下录音，再点停止':'仅保存在本机';

@@ -580,6 +580,34 @@ body.reading{background:#e8e1d1;overflow:hidden}
 #notebook .answer .speak{background:#285447;color:white}
 @media(max-width:760px){.hero .actions{gap:7px}.hero .actions button,#talkStart{font-size:16px;padding:11px 10px;white-space:nowrap;letter-spacing:0}}
 @media(max-width:365px){.hero .actions button,#talkStart{font-size:15px;padding:10px 6px}.hero .actions{gap:5px}}
+#notebook.chatMode{width:min(97vw,680px);height:var(--chatH);max-height:none;top:var(--chatY);padding:0;overflow:hidden}
+#notebook.chatMode[open]{display:flex;flex-direction:column}
+#notebook.chatMode #nbList{margin:0;display:flex;flex-direction:column;flex:1;min-height:0}
+.chatMode nav,.composeRow,.guide,#clipPreview{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chatMode nav{padding:0 10px}
+#notebook.chatMode nav button{font-size:16px;padding:10px 4px;background:none;color:#854331}
+#notebook.chatMode nav #sourceQuote{color:#36594b;font-weight:bold;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thread{background:#f3eddf;overflow:auto;overscroll-behavior:contain;flex:1;padding:14px;min-height:0}
+.bubble{width:fit-content;max-width:88%;padding:11px 15px;background:#fffefa;border-radius:3px 16px 16px 16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;line-height:1.65;font-size:19px;box-shadow:0 2px 5px #43220b0a}
+.bubble.mine{background:#d6e7d6;margin-left:auto;border-radius:16px 3px 16px 16px}
+#thread small{display:block;font-size:14px;color:#4a6154;margin-top:5px}
+#thread .excerpt,#thread .notice{margin:0 auto 15px;text-align:center;font:16px/1.6 KaiTi,serif;background:none;color:#80664b;box-shadow:none;padding:4px}
+.bubble audio{display:block;width:min(64vw,310px);height:50px}
+.composer{padding:10px 12px max(5px,env(safe-area-inset-bottom));border-top:1px solid #daceb9}
+#notebook #say{flex:1;min-width:0;height:48px;line-height:1.42;resize:none}
+#nbList #mic,#nbList #deliver{border-radius:8px;font-size:18px;padding:10px;min-height:48px;white-space:nowrap}
+#nbList #mic{background:#ebe2d2;color:#29493c;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#nbList #mic.live{color:white;background:#a33e34}
+#nbList #deliver{background:#285446;color:white}
+#deliver:disabled{opacity:.55}
+.guide{padding:5px 1px 0;color:#8e4033}
+#nbList .guide small,.guide label{font-size:14px}
+.guide label{cursor:pointer;white-space:nowrap;text-decoration:underline;padding:4px}
+#clipPreview[hidden]{display:none}
+#clipPreview audio{min-width:0;flex:1}
+#clipPreview{margin-bottom:9px}
+#nbList #clipPreview button{font-size:16px}
+@media(max-width:380px){#thread{padding:10px}.bubble{font-size:18px}#notebook.chatMode nav button{font-size:15px}}
 </style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
 <header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button><button id="longScroll" onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
@@ -1016,7 +1044,7 @@ if(remote){
  document.addEventListener('visibilitychange',flushNotes);
  queueMicrotask(flushNotes);
  $('markHere').textContent='记一笔';
- $('notebook').querySelector('p').textContent='点「记一笔」会送出当前页原文。文字和录音也会自动发送。标为「仅本机」的旧记录不会上传。';
+ $('notebook').querySelector('p').textContent='「记一笔」会自动发给珀珀。「聊往事」要点发送才会提交。标为「仅本机」的旧记录不会上传。';
 }
 
 const clipID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -1065,10 +1093,11 @@ function voiceControls(n,host,beforeSave){
  const area=document.createElement('div');area.className='voice';
  area.innerHTML='<button class="speak"><svg width="21" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v4M8 23h8"/></svg><span>开始录音</span></button><p role="status">每段最多 3 分钟</p><label class="pick">选择已有录音<input hidden type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg"></label><div class="tracks"></div>';
  host.append(area);
+ if(n.topic)for(const child of area.children)if(!child.classList.contains('tracks'))child.hidden=true;
  const btn=area.querySelector('button'),label=btn.querySelector('span'),info=area.querySelector('p'),input=area.querySelector('input'),tracks=area.querySelector('.tracks');
  async function track(v){
   const line=document.createElement('div');line.innerHTML='<small id="clip-'+v.id+'"></small><audio controls preload="metadata"></audio>';tracks.append(line);
-  clipStatus(v);attachDraft(n,v,line);
+  clipStatus(v);
   const blob=await getClip(v.id).catch(()=>null);
   if(!blob||!line.isConnected){line.querySelector('audio').remove();return}
   const url=URL.createObjectURL(blob);playURLs.push(url);line.querySelector('audio').src=url
@@ -1155,7 +1184,7 @@ async function copyNotes(text){
  catch{manual.hidden=false;manual.value=text;manual.focus();manual.select();status.textContent='请长按选中的文字复制。';manual.scrollIntoView({block:'center'})}
 }
 function openNotes(active=null){
- $('notebook').classList.remove('talking');
+ cleanUpChat();$('notebook').classList.remove('talking');
  releaseAudio();
  $('notebook').classList.toggle('editing',!!active);
  $('nbTitle').textContent=active?'记一笔':'我的记录';
@@ -1183,7 +1212,7 @@ function openNotes(active=null){
   const i=items.findIndex((x,j)=>key(j)===n.id);back.hidden=i<0;
   back.onclick=()=>n.topic?askStory(topics.find(t=>t[0]===n.topic),n.step):go(i,n.picture?'picture':{offset:n.offset,quote:n.quote});
   remove.onclick=()=>{if(confirm(remote&&n.uid?'删除本机和后台的这条记录？以前的电脑备份会保留。':'删除这条记录？')){for(const v of n.clips||[]){voiceMemory.delete(v.id);voiceStore(v.id,null).catch(()=>{})}queueNote(n,true);notes.splice(index,1);const ok=persistNotes();openNotes();if(!ok)$('nbStatus').textContent='浏览器无法保存删除操作。'}};
-  if(n.topic){back.textContent='接着聊';t.placeholder='写下回忆'}
+  if(n.topic){back.textContent='接着聊';t.readOnly=true;t.placeholder=n.clips?.length?'语音回答':'文字记录';t.parentElement.firstChild.textContent='已发送'}
   const actions=a.querySelector('.actions');
   const hint=document.createElement('p');hint.className='hint';
   hint.textContent=remote&&n.uid?'文字和录音自动发给珀珀，其他读者看不到。':'仅保存在此浏览器。';
@@ -1221,54 +1250,6 @@ async function interviewRequest(route,payload){
  if(!r.ok)throw Error();
  return r.json()
 }
-function attachDraft(n,v,line){
- if(!interviewToken||!n.topic||!line.closest('#talkVoice'))return;
- const btn=document.createElement('button'),draft=document.createElement('textarea'),use=document.createElement('button'),status=document.createElement('small');
- btn.textContent='转成文字';btn.className='outline';status.setAttribute('role','status');
- draft.hidden=use.hidden=true;draft.rows=5;draft.setAttribute('aria-label','转写草稿，核对后可修改');
- use.textContent='把校对好的文字加到回答里';
- line.append(btn,status,draft,use);
- btn.onclick=async()=>{
-  if(!confirm('将这段录音交给 Google 转成文字？原声会保留。'))return;
-  btn.disabled=true;status.textContent='正在转写…';
-  try{
-   const file=await getClip(v.id);
-   const result=await interviewRequest('transcribe',file);
-   if(!result.draft)throw Error();
-   status.textContent='转写草稿，请核对人名和地名。';draft.value=result.draft;
-   draft.hidden=use.hidden=false;btn.hidden=true;draft.scrollIntoView({block:'center'})
-  }catch{status.textContent='暂时无法转写，录音仍保留。';btn.disabled=false}
- };
- use.onclick=()=>{
-  const area=line.closest('.answer').querySelector('.pencil textarea');
-  const value=[area.value,draft.value.trim()].filter(Boolean).join('\n');
-  if(value.length>area.maxLength){status.textContent='回答太长，请先精简草稿。';return}
-  area.value=value;area.dispatchEvent(new Event('input'));draft.hidden=use.hidden=true;
-  status.textContent='已加入回答，原声仍保留。'
- }
-}
-function extraQuestion(t,k,n,list){
- if(!interviewToken||k===2)return;
- const btn=document.createElement('button'),feedback=document.createElement('small');
- btn.className='outline';btn.textContent='顺着这句话问我';
- feedback.setAttribute('role','status');feedback.style.display='block';
- list.querySelector('.footTalk').before(btn,feedback);
- btn.onclick=async()=>{
-  if(recording){feedback.textContent='请先停止录音。';return}
-  if(answered(t,k+1)){askStory(t,k+1);return}
-  if(!n.comment.trim()){feedback.textContent='先写一句，或把录音转成文字。';return}
-  if(!confirm('把本话题的原文摘录、问题和文字回答交给 Google，接着问一句？'))return;
-  const text=[t[4],...notes.filter(x=>x.topic===t[0]&&x.step<=k).sort((a,b)=>a.step-b.step).map(x=>x.quote.split('\n')[0]+'\n'+x.comment)].join('\n');
-  const before=n.comment;
-  btn.disabled=true;feedback.textContent='正在想下一个问题…';
-  try{
-   const {question}=await interviewRequest('followup',text);
-   if(!question||before!==n.comment)throw Error();
-   if(btn.isConnected&&$('notebook').open&&!recording)askStory(t,k+1,question)
-  }catch{feedback.textContent='暂时没能生成问题，仍可点「接着聊」。'}
-  finally{btn.disabled=false}
- }
-}
 
 const topics=[["deer", 27, "儿时杭州", "放学去喂鹿", "在胡庆余堂进进出出用树叶喂梅花鹿", "放学铃一响，您从学校怎么走到胡庆余堂？", "喂鹿的树叶，您一般上哪儿找？", "玩到什么时候，您就知道该回家了？"], ["chopsticks", 27, "儿时杭州", "后市街的天竺筷", "在后市街南头手工业者家里，帮他们制作天竺筷。", "您头一回走进做天竺筷的人家，是怎么跟他们搭上话的？", "要是现在教我做，您会让我先学哪一道工序？", "那家人做活的时候，屋里能听到些什么声音？"], ["door", 30, "儿时杭州", "推开那扇木板门", "被风霜雨雪蚀成木质发白，且有破损木板门的大宅院", "从光复路那扇木板门进去，怎么走才能到您家？", "经过哪一户人家，您会停下来打个招呼？", "要是闭上眼睛，您还能想起院子里哪一种气味？"], ["farewell", 5, "塔基山岁月", "妹妹送我上车", "那天，十岁的妹妹送我上车。一个被包，一个网线袋。", "那天去少年宫广场的路上，您和妹妹是怎么分着拿行李的？", "车快开的时候，您还记得妹妹站在哪里吗？", "后来和妹妹再说起这一天，她还记得些什么？"], ["well", 20, "塔基山岁月", "清早的井台", "几十个学生围住个井圈，已经挤得密密麻麻的", "端着脸盆挤到井边，怎样才能打到水？", "人这么多，当时怎么认出自己的东西？", "早晨从井边往回走，接下来最惦记哪件事？"], ["rain", 21, "塔基山岁月", "雨落在塔基山", "雨丝编织成的雨帘，随着风向，一会儿飘到东边，一会儿拂到西边", "您写了门外的雨。要是转过身去，宿舍里的人都在做什么？", "那时候，有什么声音一听就知道雨下大了？", "雨一停，您最想往哪里去？"], ["teacher", 11, "塔基山岁月", "数学课上的张老师", "常常穿着半长的黑色外衣，待学生非常和气", "假如只听声音，您能认出张老师吗？他平常怎样叫同学起来回答问题？", "碰上学生答不出来的时候，他会怎么做？", "现在要跟他再聊几句，您想说什么？"], ["garden", 24, "塔基山岁月", "班里的那块地", "看看不大，但劳动起来，一垄一垄的没个完。", "那块地里的活，哪一样是您后来才学会的？", "当初是谁教的？还记得对方怎么示范吗？", "有没有哪一次，您吃到了自己种出来的东西？"], ["box", 31, "家里的人", "跟妈妈糊纸盒", "我呢，还是跟妈妈一起糊纸盒", "那时候您和妈妈糊纸盒，坐在家里什么地方？", "一张纸变成一个盒子，您和妈妈是怎么分工的？", "收到录取通知书那天晚上，家里还有人说起这件事吗？"], ["university", 31, "走出校门", "第二次报到", "你被我校中文系录取，", "去青年中学报到是妹妹送的。去杭州大学那一次，您是怎么去的？", "上大学时，您带了什么高中时没有的东西？", "在大学里，第一位跟您说话的同学，您还有印象吗？"], ["reunion", 1, "重逢与牵挂", "同学会上的声音", "正在举行一群40后的高中同学会。", "同学会那天，谁一开口就让您想起了读书的时候？", "同学们怎么互相称呼？还叫不叫从前的名字？", "散席回家后，哪一句话还留在您心里？"], ["storm", 43, "重逢与牵挂", "一张报平安的照片", "八个鸡蛋和八个土豆煮好了，水桶也满了", "那天您想拍张照片让女儿放心，后来她怎么说的？", "女儿小时候，碰到台风天，您又是怎么照看她的？", "她现在叮嘱您的话里，有没有一句特别像您当年说的？"], ["writing", 42, "重逢与牵挂", "又打开了微博", "没想到打开页面，说我已经有一千多天没来过了。", "那天又想动笔，最先浮上心头的是哪件事？", "平时一段往事忽然冒出来，您习惯怎么把它记住？", "有哪一件小事，您一直觉得不够写一篇文章，却很想让家里人知道？"]];
 const answered=(t,k)=>notes.find(n=>n.topic===t[0]&&n.step===k);
@@ -1284,7 +1265,7 @@ function dailyTopic(){
 }
 function talkShell(title){
  if(recording){stopMic();return null}
- releaseAudio();$('drawer').close();
+ cleanUpChat();releaseAudio();$('drawer').close();
  const d=$('notebook');d.classList.add('editing','talking');
  $('nbTitle').textContent=title;
  d.querySelector('.row button').textContent='先聊到这儿';
@@ -1300,67 +1281,213 @@ function talkMap(){
  for(const t of topics){
   if(t[2]!==section){section=t[2];const h=document.createElement('h3');h.textContent=section;list.append(h)}
   const b=document.createElement('button');b.className='topicRow';
-  const total=[0,1,2].filter(k=>answered(t,k)).length;
+  const total=threads(t).filter(n=>!isTest(n)).length;
   b.innerHTML='<span>'+esc(t[3])+'</span><small>'+(total?'已聊 '+total+' 句':'聊一聊')+'</small>';
   b.onclick=()=>askStory(t);list.append(b)
  }
 }
+const threads=t=>notes.filter(n=>n.topic===t[0]).sort((a,b)=>a.step-b.step);
+const chatDrafts=new Map(),chatBusy=new Set();
+function testLine(text){
+ const s=text.toLowerCase().replace(/[\s,.!?，。！？0-9]/g,'');
+ return !!s&&s.length<45&&/测试|试音|试试|试一试|能不能收到|test/.test(s)&&
+  !s.replace(/我在这里|我|这里|现在|正在|在|来|做|再|只是|先|想|给你|一个|一下子|一下|试试|试一试|测试|试音|看看|能不能|能否|收到|听见|吗|你好|这条|语音|录音|文字|消息|哈|嗯|啊|的|test/g,'')
+}
+function questionOf(n){return n.quote.split('\n')[0]}
+function said(n){return [n.comment,n.draft].filter(Boolean).join('\n')}
+function isTest(n){return testLine(said(n))}
+function cleanUpChat(){
+ const d=$('notebook');d.classList.remove('chatMode');
+ if(d.chatAbort)d.chatAbort.abort();
+ if(d.chatClean)d.chatClean();
+ d.chatClean=null
+}
 function storyPile(){
  const list=talkShell('我的素材');if(!list)return;
- list.innerHTML='<div class="talklinks"><button onclick="talkMap()">选个话题</button><button onclick="askStory(dailyTopic())">今天一问</button></div>';
- const saved=topics.filter(t=>notes.some(n=>n.topic===t[0]));
- if(!saved.length)list.insertAdjacentHTML('beforeend','<p>写一句话，或录一段声音，都会按话题留在这里。</p>');
- for(const t of saved){
-  const block=document.createElement('section');block.className='bundle';
-  block.innerHTML='<h3>'+esc(t[3])+'</h3><small>故事提纲 · 按问题整理</small>';
-  let text=t[3]+'\n摘自《'+items[t[1]].title+'》\n'+t[4]+'\n';
-  for(let k=0;k<3;k++){
-   const n=answered(t,k),prompt=n?.quote.split('\n')[0]||t[5+k];
-   const b=document.createElement('button');b.className='idea';
-   const voice=n?.clips?.length?'录音 '+n.clips.length+' 段':'';
-   b.innerHTML='<b>'+esc(prompt)+'</b><span>'+esc(n?[n.comment,voice].filter(Boolean).join('　'):'还可以聊聊这句')+'</span>';
-   b.onclick=()=>askStory(t,k);block.append(b);
-   if(n)text+='\n'+prompt+'\n'+n.comment+(voice?'（'+voice+'）':'')+'\n'
+ list.innerHTML='<div class="talklinks"><button onclick="talkMap()">选个话题</button><button onclick="askStory()">继续聊</button></div>';
+ for(const t of topics){
+  const rows=threads(t).filter(n=>!isTest(n));if(!rows.length)continue;
+  const box=document.createElement('section');box.className='bundle';
+  box.innerHTML='<h3>'+esc(t[3])+'</h3>';
+  let text=t[3]+'\n《'+items[t[1]].title+'》\n'+t[4]+'\n';
+  for(const n of rows){
+   const block=document.createElement('button');block.className='idea';
+   const body=[n.comment,n.draft?'转写草稿 · '+n.draft:'',n.clips?.length?'录音 '+n.clips.length+' 段':''].filter(Boolean).join('\n');
+   block.innerHTML='<b>'+esc(questionOf(n))+'</b><span>'+esc(body)+'</span>';
+   block.onclick=()=>askStory(t,n.step);box.append(block);
+   text+='\n'+questionOf(n)+'\n'+body+'\n'
   }
-  const download=document.createElement('button');download.className='outline';download.textContent='保存文字提纲';
-  download.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));a.download=t[3]+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
-  block.append(download);list.append(block)
+  const saveText=document.createElement('button');saveText.className='outline';saveText.textContent='保存文字提纲';
+  saveText.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));a.download=t[3]+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+  box.append(saveText);list.append(box)
  }
+ if(!list.querySelector('.bundle'))list.insertAdjacentHTML('beforeend','<p>聊过的往事会按话题放在这里。测试消息只留在对话里。</p>')
 }
-function askStory(t=dailyTopic(),step,custom){
+function fallbackQuestion(t,rows){
+ const used=rows.map(questionOf);
+ return t.slice(5).find(q=>!used.includes(q))||'这段往事记下了。您可以继续说，也可以换个话题。'
+}
+function promptNow(t,rows){
+ const last=rows.at(-1);
+ if(!last)return t[5];
+ if(chatBusy.has(t[0]))return last.draft||!last.clips?.length?'正在想下一句…':'正在听录音…';
+ if(isTest(last))return rows.slice(0,-1).some(isTest)?'这条也记下了。想聊哪件往事，您直接说就好。':'测试消息记下了。它不会放进写作素材。';
+ return last.reply||fallbackQuestion(t,rows)
+}
+async function chatReply(t,n,blob,ai){
+ const rows=threads(t);
+ if(blob&&ai){
+  try{const res=await interviewRequest('transcribe',blob);if(!res.draft)throw Error();
+   n.draft=res.draft.slice(0,5000);
+   if(!notes.includes(n))return;
+   n.quote+='\n\n【录音转写草稿，待核对】\n'+n.draft;
+   queueNote(n);persistNotes()
+  }catch{n.transcriptFailed=true}
+ }
+ if(isTest(n))return;
+ if(n.transcriptFailed||(!said(n)&&blob)){n.reply='原声已记下。您可以继续讲，也可以换个话题。';return}
+ if(/^(不记得了?|想不起来了?|不知道|记不清了?|不想说|换一个|跳过)[。！!\s]*$/.test(said(n))){n.reply='没关系，咱们换个方向。'+fallbackQuestion(t,rows);return}
+ if(/^(再见|先不聊了|不聊了|今天就到这里|休息一下)[。！!\s]*$/.test(said(n))){n.reply='好，今天就聊到这里。下次再接着说。';return}
+ if(ai&&said(n)){
+  const history=rows.filter(x=>x.chatAI&&!isTest(x)&&said(x)).slice(-5);
+  const text=[t[4],t[5],...history.map(x=>(questionOf(x).endsWith('？')?'问：'+questionOf(x)+'\n':'')+'答：'+said(x).slice(-3200))].join('\n');
+  try{
+   const {question}=await interviewRequest('followup',text);
+   if(question&&!similarQuestion(question,t[5])&&!rows.some(r=>similarQuestion(question,questionOf(r)))){n.reply=question;return}
+  }catch{n.aiFailed=true}
+ }
+ n.reply=fallbackQuestion(t,rows)
+}
+function similarQuestion(a,b){
+ const pairs=s=>{s=s.replace(/[您你的是了呢吗啊在，。！？、\s]/g,'');return new Set(Array.from(s.slice(1),(_,i)=>s.slice(i,i+2)))};
+ const x=pairs(a),y=pairs(b);return a===b||[...x].filter(w=>y.has(w)).length>=Math.max(2,Math.min(x.size,y.size)*.56)
+}
+function chatMic(btn,file,onBlob,hint){
+ let curRec=null,disposed=false;
+ const original=btn.innerHTML;
+ function reset(){btn.innerHTML=original;btn.classList.remove('live');file.disabled=false}
+ async function begin(){
+  if(curRec||btn.disabled)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){file.click();return}
+  let stream,clock;
+  btn.disabled=true;hint.textContent='请允许使用麦克风';
+  try{
+   document.querySelectorAll('audio').forEach(a=>a.pause());
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(disposed){stream.getTracks().forEach(t=>t.stop());return}
+   const chunks=[];let rec;
+   try{rec=new MediaRecorder(stream,{audioBitsPerSecond:48000})}catch{rec=new MediaRecorder(stream)}
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   rec.onstop=()=>{
+    clearInterval(clock);stream.getTracks().forEach(t=>t.stop());curRec=recording=null;reset();
+    const blob=new Blob(chunks,{type:chunks[0]?.type||rec.mimeType});
+    onBlob(blob)
+   };
+   rec.start();curRec=recording={stop:()=>{if(rec.state!=='inactive')rec.stop()}};
+   file.disabled=true;btn.classList.add('live');btn.textContent='停止';
+   const start=Date.now();hint.textContent='正在录音，点停止可回听';
+   clock=setInterval(()=>{const sec=Math.floor((Date.now()-start)/1000);hint.textContent='正在录音 '+Math.floor(sec/60)+'分'+sec%60+'秒';if(sec>=180)curRec?.stop()},500)
+  }catch{stream?.getTracks().forEach(t=>t.stop());reset();hint.textContent='无法打开麦克风，请点「选录音」。'}
+  finally{btn.disabled=false}
+ }
+ let held=false;
+ btn.onpointerdown=e=>{if(curRec||e.button!==0)return;held=true;btn.setPointerCapture(e.pointerId);begin()};
+ btn.onpointerup=()=>{if(held&&curRec&&performance.now()-press>450)curRec.stop();held=false};
+ btn.onpointercancel=()=>{held=false;curRec?.stop()};
+ btn.oncontextmenu=e=>e.preventDefault();
+ let press=0;
+ btn.addEventListener('pointerdown',()=>{if(curRec){press=0;return}press=performance.now()});
+ btn.onclick=e=>{if(e.detail&&press){press=0;return}if(curRec)curRec.stop();else begin()};
+ file.onchange=()=>{if(file.files[0])onBlob(file.files[0]);file.value=''};
+ return ()=>{disposed=true;curRec?.stop()}
+}
+function askStory(t,focusStep){
+ t=t||topics.find(x=>x[0]===read('lastChat',''))||dailyTopic();
  const list=talkShell('聊往事');if(!list)return;
- const [id,i,stage,name,excerpt,...questions]=t;
- let k=step??[0,1,2].find(j=>!answered(t,j))??0;
- const q=answered(t,k)?.quote.split('\n')[0]||custom||questions[k],src=items[i];
- const old=answered(t,k);
- const n=old||{topic:id,step:k,id:key(i),title:'聊往事 · '+name,quote:q+'\n\n《'+src.title+'》\n'+excerpt,offset:src.body.replace(/\n/g,'').indexOf(excerpt),comment:'',date:new Date().toLocaleDateString('zh-CN'),page:'',uid:remote?clipID():undefined};
- list.innerHTML='<div class="talklinks"><button id="pickTopic">选个话题</button><button onclick="storyPile()">我的素材</button></div><div class="seed"><div class="origin">'+(t===dailyTopic()?'今天一问 · ':'')+esc(stage)+'　'+(k+1)+' / 3</div><button id="sourceQuote" title="回到这段原文">「'+esc(excerpt)+'」<small>看原文</small></button><h3>'+esc(q)+'</h3></div><div class="entry answer"><label class="pencil">在这里写字<textarea aria-label="写下回忆" maxlength="5000" placeholder="点这里写，也可以直接录音"></textarea></label><small id="talkState" role="status"></small><div id="talkVoice"></div><p class="hint">'+(remote?'文字和录音会自动发给珀珀。':'本地试读，回答只存在这个浏览器。')+'</p></div><div class="talklinks footTalk"><button id="skipTalk">换个话题</button><button id="nextTalk" class="primary">'+(k<2?'接着聊':'看看提纲')+'</button></div><p class="talktip">问题选自原文线索，不想答的可以跳过。</p>';
- $('sourceQuote').onclick=()=>go(i,excerpt);
- $('pickTopic').onclick=talkMap;
- $('skipTalk').onclick=()=>askStory(topics[(topics.indexOf(t)+1)%topics.length]);
- $('nextTalk').onclick=()=>k<2?askStory(t,k+1):storyPile();
- const area=list.querySelector('textarea'),status=$('talkState');
- area.value=n.comment;
- if(n.uid)status.id='sync-'+n.uid;
- if(old)status.textContent=remote&&n.uid?(pending.has(n.uid)?'待发送':'已发给珀珀'):'已保存在本机';
- function startAnswer(){
-  if(!notes.includes(n)){notes.unshift(n);queueNote(n);persistNotes();status.textContent=remote?'正在发送…':'已保存在本机';return true}
-  return false
+ const d=$('notebook'),id=t[0],i=t[1],ai=!!interviewToken;
+ d.classList.add('chatMode');d.chatAbort=new AbortController();
+ save('lastChat',id);
+ const draft=chatDrafts.get(id)||{text:'',blob:null};chatDrafts.set(id,draft);
+ list.innerHTML='<nav><button id="pickTopic">换话题</button><button id="sourceQuote">'+esc(t[3])+'</button><button id="pile">我的素材</button></nav><section id="thread" aria-label="对话记录"></section><div class="composer"><div id="clipPreview" hidden><audio controls></audio><button id="discard">取消录音</button></div><div class="composeRow"><button id="mic" aria-label="录音">录音</button><textarea rows="1" id="say" maxlength="5000" placeholder="在这里写字" aria-label="输入消息"></textarea><button id="deliver">发送</button></div><div class="guide"><small id="sayHint" role="status"></small><label>选录音<input id="fileTalk" type="file" accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg" hidden></label></div></div>';
+ const stream=$('thread'),area=$('say'),hint=$('sayHint'),btn=$('deliver'),mic=$('mic'),preview=$('clipPreview'),file=$('fileTalk');
+ const normal=remote?(ai?'发送给珀珀 · Google 辅助对话':'发送给珀珀'):'仅保存在本机';
+ hint.textContent=normal;area.value=draft.text;
+ $('pickTopic').onclick=talkMap;$('pile').onclick=storyPile;$('sourceQuote').onclick=()=>go(i,t[4]);
+ let renderURLs=[],previewURL;
+ function bubble(text,side){
+  const b=document.createElement('div');b.className='bubble '+side;b.textContent=text;stream.append(b);return b
  }
- area.oninput=()=>{
-  n.comment=area.value;
-  if(!n.comment.trim()&&!notes.includes(n))return;
-  if(!notes.includes(n))notes.unshift(n);
-  queueNote(n,false,900);
-  const ok=persistNotes();
-  status.textContent=remote?'正在保存…':ok?'已保存在本机':'浏览器未保存，请勿关闭'
+ function redraw(){
+  if(!stream.isConnected||!d.open)return;
+  for(const u of renderURLs)URL.revokeObjectURL(u);renderURLs=[];
+  stream.replaceChildren();
+  const rows=threads(t);
+  bubble('「'+t[4]+'」','excerpt');
+  for(const n of rows){
+   const a=bubble(questionOf(n),'other');a.dataset.step=n.step;
+   const b=bubble(n.comment,'mine');
+   for(const v of n.clips||[]){
+    const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';b.append(audio);
+    const state=document.createElement('small');state.id='clip-'+v.id;b.append(state);clipStatus(v);
+    getClip(v.id).then(blob=>{if(!audio.isConnected)return;if(blob){const u=URL.createObjectURL(blob);renderURLs.push(u);audio.src=u}else audio.remove()}).catch(()=>audio.remove())
+   }
+   if(n.draft){const draftLine=document.createElement('div');draftLine.className='draftLine';draftLine.textContent='转写草稿 · '+n.draft;b.append(draftLine)}
+   if(n.transcriptFailed) b.append('录音暂未转成文字。');
+   if(!n.clips?.length||n.comment){
+    const status=document.createElement('small');if(n.uid)status.id='sync-'+n.uid;
+    status.textContent=n.uid?(pending.has(n.uid)?'待发送':'已发给珀珀'):'本机保存';b.append(status)
+   }
+  }
+  if(rows.at(-1)?.aiFailed)bubble('暂时连不上，先聊个备选问题。','notice');
+  bubble(promptNow(t,rows),'other');
+  btn.disabled=chatBusy.has(id);
+  const requested=focusStep;focusStep=undefined;
+  requestAnimationFrame(()=>{const target=requested!=null&&stream.querySelector('[data-step="'+requested+'"]');if(target)target.scrollIntoView({block:'center'});else stream.scrollTop=stream.scrollHeight})
+ }
+ function showClip(blob){
+  if(blob&&(blob.size>6291456||blob.size<=12)){hint.textContent='请选一段 6 MB 以内的有效录音';return}
+  draft.blob=blob;
+  if(!preview.isConnected)return;
+  if(previewURL)URL.revokeObjectURL(previewURL);
+  preview.hidden=!blob;
+  if(blob){previewURL=URL.createObjectURL(blob);preview.querySelector('audio').src=previewURL;mic.textContent='重录';hint.textContent='可先回听，点发送才提交'}
+  else{preview.querySelector('audio').removeAttribute('src');mic.textContent='录音';hint.textContent=normal}
+ }
+ if(draft.blob)showClip(draft.blob);
+ $('discard').onclick=()=>showClip(null);
+ const dispose=chatMic(mic,file,showClip,hint);
+ d.chatClean=()=>{dispose();if(previewURL)URL.revokeObjectURL(previewURL);for(const u of renderURLs)URL.revokeObjectURL(u)};
+ area.oninput=()=>{draft.text=area.value;area.style.height='auto';area.style.height=Math.min(112,area.scrollHeight+2)+'px'};
+ area.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.ctrlKey){e.preventDefault();btn.click()}};
+ btn.onclick=async()=>{
+  if(recording){stopMic();return}
+  if(mic.disabled||chatBusy.has(id))return;
+  const comment=area.value.trim(),blob=draft.blob;
+  if(!comment&&!blob){hint.textContent='先写一句话，或点录音';area.focus();return}
+  const rows=threads(t),step=(rows.at(-1)?.step??-1)+1;
+  const question=promptNow(t,rows);
+  let useAI=ai&&(!testLine(comment)||!!blob);
+  if(useAI&&!chatConsent){
+   if(!confirm('本次对话将由 Google 转写新录音，并根据这个话题的摘录和新回答接着提问。文字和原声会发给珀珀。是否继续？'))return;
+   chatConsent=true
+  }
+  const n={topic:id,step,id:key(i),title:'聊往事 · '+t[3],quote:question+'\n\n《'+items[i].title+'》\n'+t[4],offset:items[i].body.replace(/\n/g,'').indexOf(t[4]),page:'',date:new Date().toLocaleDateString('zh-CN'),uid:remote?clipID():undefined,comment,chatAI:useAI};
+  const v=blob?{id:clipID()}:null;
+  if(v){n.clips=[v];voiceMemory.set(v.id,blob)}
+  chatBusy.add(id);notes.unshift(n);queueNote(n);persistNotes();
+  area.value=draft.text='';area.style.height='';showClip(null);redraw();
+  if(v){try{await voiceStore(v.id,blob);voiceMemory.delete(v.id)}catch{v.temporary=true}persistNotes();uploadClip(n,v)}
+  try{await chatReply(t,n,blob,useAI)}finally{chatBusy.delete(id);persistNotes();redraw();if($('thread')!==stream&&$('thread')?.dataset.topic===id)$('thread').dispatchEvent(new Event('chatready'))}
  };
- area.onblur=flushNotes;
- voiceControls(n,$('talkVoice'),startAnswer);extraQuestion(t,k,n,list);
- if(!remote&&n.uid){area.readOnly=true;$('talkVoice').hidden=true}
- const last=answered(t,k-1);
- if(last&&last.comment){const prev=document.createElement('details');prev.innerHTML='<summary>上一句，您说……</summary><p>'+esc(last.comment)+'</p>';list.querySelector('.seed h3').before(prev)}
+ stream.dataset.topic=id;stream.addEventListener('chatready',redraw);
+ function fit(){d.style.setProperty('--chatH',Math.min(850,(window.visualViewport?.height||innerHeight)-12)+'px');d.style.setProperty('--chatY',(window.visualViewport?.offsetTop||0)+'px')}
+ window.visualViewport?.addEventListener('resize',fit,{signal:d.chatAbort.signal});
+ window.visualViewport?.addEventListener('scroll',fit,{signal:d.chatAbort.signal});
+ fit();redraw()
 }
+let chatConsent=false;
+$('notebook').addEventListener('close',()=>{cleanUpChat();chatConsent=false});
+
 $('talkStart').onclick=()=>askStory();
 $('talkFromBook').onclick=()=>askStory(topics.find(t=>t[1]===cur)||dailyTopic());
 $('notebook').addEventListener('close',()=>$('notebook').classList.remove('talking'));

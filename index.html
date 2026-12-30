@@ -557,6 +557,15 @@ body.reading{background:#e8e1d1;overflow:hidden}
 #notebook .entry .tracks audio{max-width:100%}
 
 #nbList .actions{animation:none}
+
+@media(max-width:400px){.hero .actions:has(.aiOn){flex-wrap:wrap}}
+#talkStart.aiOn{background:#933f30;color:#fffaf0;border-color:#933f30;font-weight:bold}
+#notebook .aiBalance{margin:0 10px;padding:9px 5px;background:#e4efe5;color:#20483b;text-align:center;font-size:16px;line-height:1.55;border-radius:9px}
+#notebook .aiBalance b{color:#883825;font-size:19px}
+#notebook .aiBalance span{display:block;font-size:15px}
+#notebook .aiBalance button{background:transparent;color:#823326;text-decoration:underline;padding:4px}
+#notebook .aiBalance:empty{display:none}
+@media(max-width:380px){#notebook .aiBalance{font-size:15px}#notebook .aiBalance b{font-size:17px}}
 #talkStart{color:#943d30;border:1px solid #b26a55;background:#fff8ebed;padding:12px 20px}
 #talkFromBook{color:#943d30;font-weight:bold}
 #notebook.talking{width:min(96vw,620px);padding-bottom:8px}
@@ -1433,14 +1442,37 @@ function chatMic(btn,file,onBlob,hint){
  file.onchange=()=>{if(file.files[0])onBlob(file.files[0]);file.value=''};
  return ()=>{disposed=true;curRec?.stop()}
 }
+
+if(interviewToken){
+ for(const id of ['talkStart','talkFromBook']){
+  $(id).textContent='和 AI 聊往事';$(id).classList.add('aiOn')
+ }
+}
+let usageSerial=0;
+async function showBalance(){
+ const box=$('aiBalance');if(!box||!interviewToken)return;
+ const seq=++usageSerial;
+ try{
+  const {followup:q,transcribe:v}=await interviewRequest('usage','');
+  if(!box.isConnected||seq!==usageSerial)return;
+  if(![q,v].every(n=>Number.isInteger(n)&&n>=0))throw Error();
+  box.innerHTML='本月还能收到 AI 回复 <b>'+q+'</b> 次'+'<span>录音转文字还剩 '+v+' 次 · 每月 1 日更新</span>';
+  if(!q||!v)box.insertAdjacentHTML('beforeend','<span>'+(!q?'本月 AI 回复已用完。':'')+(!v?'本月录音转文字已用完。':'')+'仍能写字、保存录音。</span>')
+ }catch{
+  if(!box.isConnected||seq!==usageSerial)return;
+  box.innerHTML='暂时查不到剩余次数 <button>再查一次</button>';box.querySelector('button').onclick=showBalance
+ }
+}
 function askStory(t,focusStep){
  t=t||topics.find(x=>x[0]===read('lastChat','')&&(threads(x).length||chatDrafts.has(x[0])))||dailyTopic();
- const list=talkShell('聊往事');if(!list)return;
+ const list=talkShell(interviewToken?'和 AI 聊往事':'聊往事');if(!list)return;
  const d=$('notebook'),id=t[0],i=t[1],ai=!!interviewToken;
  d.classList.add('chatMode');d.chatAbort=new AbortController();
  save('lastChat',id);
  const draft=chatDrafts.get(id)||{text:'',blob:null};chatDrafts.set(id,draft);
- list.innerHTML='<nav><button id="pickTopic">换话题</button><button id="sourceQuote">'+esc(t[3])+'</button><button id="pile">我的素材</button></nav><section id="thread" aria-label="对话记录"></section><div class="composer"><div id="clipPreview" hidden><audio controls></audio><button id="discard">取消录音</button></div><div class="composeRow"><button id="mic" aria-label="录音">录音</button><textarea rows="1" id="say" maxlength="5000" placeholder="在这里写字" aria-label="输入消息"></textarea><button id="deliver">发送</button></div><div class="guide"><small id="sayHint" role="status"></small><label>选录音<input id="fileTalk" type="file" accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg" hidden></label></div></div>';
+ list.innerHTML='<nav><button id="pickTopic">换话题</button><button id="sourceQuote">'+esc(t[3])+'</button><button id="pile">我的素材</button></nav><div class="aiBalance" id="aiBalance" role="status"></div><section id="thread" aria-label="对话记录"></section><div class="composer"><div id="clipPreview" hidden><audio controls></audio><button id="discard">取消录音</button></div><div class="composeRow"><button id="mic" aria-label="录音">录音</button><textarea rows="1" id="say" maxlength="5000" placeholder="在这里写字" aria-label="输入消息"></textarea><button id="deliver">发送</button></div><div class="guide"><small id="sayHint" role="status"></small><label>选录音<input id="fileTalk" type="file" accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg" hidden></label></div></div>';
+ if(ai){$('aiBalance').textContent='正在查本月剩余次数…';showBalance()}
+ else $('aiBalance').textContent='这里是预设问题，AI 未开启。';
  const stream=$('thread'),area=$('say'),hint=$('sayHint'),btn=$('deliver'),mic=$('mic'),preview=$('clipPreview'),file=$('fileTalk');
  const normal=remote?'点一下录音，再点停止':'仅保存在本机';
  hint.textContent=normal;area.value=draft.text;
@@ -1509,7 +1541,7 @@ function askStory(t,focusStep){
   chatBusy.add(id);notes.unshift(n);queueNote(n);persistNotes();
   area.value=draft.text='';area.style.height='';showClip(null);redraw();
   if(v){try{await voiceStore(v.id,blob);voiceMemory.delete(v.id)}catch{v.temporary=true}persistNotes();uploadClip(n,v)}
-  try{await chatReply(t,n,blob,useAI)}finally{chatBusy.delete(id);persistNotes();redraw();if($('thread')!==stream&&$('thread')?.dataset.topic===id)$('thread').dispatchEvent(new Event('chatready'))}
+  try{await chatReply(t,n,blob,useAI)}finally{if(useAI)showBalance();chatBusy.delete(id);persistNotes();redraw();if($('thread')!==stream&&$('thread')?.dataset.topic===id)$('thread').dispatchEvent(new Event('chatready'))}
  };
  stream.dataset.topic=id;stream.addEventListener('chatready',redraw);
  function fit(){d.style.setProperty('--chatH',Math.min(850,(window.visualViewport?.height||innerHeight)-12)+'px');d.style.setProperty('--chatY',(window.visualViewport?.offsetTop||0)+'px')}

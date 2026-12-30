@@ -628,25 +628,8 @@ body.reading{background:#e8e1d1;overflow:hidden}
 @media(max-width:380px){#thread{padding:10px}.bubble{font-size:18px}#notebook.chatMode nav button{font-size:15px}}
 
 #thread small:empty{display:none}
-.hero .actions{flex-wrap:wrap}
-#writeStart,#writeBook{color:#274e42;background:#fffaf0;border:1px solid #597469;border-radius:7px;font-size:17px;padding:12px 16px}
-@media(max-width:760px){#writeStart,#writeBook{font-size:16px;padding:11px 9px}}
-#notebook .writeDesk{padding:10px 0;color:#274e42;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
-.writeDesk .deskBtns{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
-#notebook .writeDesk button{font-size:17px;line-height:1.4;background:#eee7d7;color:#314f46;padding:11px 12px;border-radius:7px;min-height:44px}
-#notebook .writeDesk .primary{background:#285245;color:#fff}
-#notebook .writeDesk button:disabled{opacity:.55}
-#notebook .writeDesk .writeCard{display:block;width:100%;font-size:19px;background:#fffdf7;margin:10px 0;text-align:left;overflow-wrap:anywhere;border:1px solid #ddd4c0}
-.writeDesk small{display:block;margin:4px 0}
-.writeDesk p{font-size:16px;color:#754f39;margin:8px 0}
-#notebook .writeDesk input:not([hidden]),#notebook .writeDesk textarea{box-sizing:border-box;display:block;width:100%;background:#fffef9;border:1px solid #afad95;color:#253e36;font-size:18px;font-family:inherit;line-height:1.7;padding:8px 10px;border-radius:6px;margin:4px 0 10px}
-#notebook .writeDesk textarea{height:34dvh;min-height:170px;font-size:20px;resize:vertical}
-.writeDesk a{display:inline-block;margin-right:10px;text-decoration:underline}
-#suggest:not(:empty){padding:12px;background:#e6eee5;border-radius:6px}
-#draftRows{margin:18px 0}
-@media(max-width:420px){#notebook .writeDesk .deskBtns{gap:5px}#notebook .writeDesk .deskBtns button{font-size:16px;padding:10px 7px}}
-@media(max-width:480px){.bar #writeStart{padding:7px 6px;font-size:15px;white-space:nowrap}.bar .tools{gap:3px}.bar #markHere{padding:8px 5px;white-space:nowrap}}@media(max-width:390px){body.reading .bar .logo{font-size:0;gap:0}}@media(max-width:350px){.bar .logo{font-size:0;gap:0}}</style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
-<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button><button id="writeStart">我的文章</button></div></header>
+</style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
+<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
 <div><div class="kicker">江南往事</div><h1 id="title"></h1><div class="sub" id="by"></div><div class="actions"><button class="primary" id="start"></button><button class="outline" onclick="document.querySelector('.chron').scrollIntoView({behavior:off?'instant':'smooth'})">人生长卷</button><button id="talkStart">聊往事</button></div><div id="resume" class="resume"></div></div></div>
 <div class="chron" style="scroll-margin-top:80px"><div class="row"><h2>人生长卷</h2><button onclick="toc()">全部篇目　→</button></div>
@@ -661,7 +644,7 @@ body.reading{background:#e8e1d1;overflow:hidden}
 </dialog>
 <div id="savedHere" hidden><span role="status" id="savedMessage"></span><button onclick="openNotes()">查看或补充</button></div>
 <footer class="foot" hidden><div id="meter"></div><button id="prev">‹ 上一篇</button><button title="为当前篇目添加或取消书签" id="bookmark"></button><button id="size">字号</button><button id="loc" aria-label="当前篇页码，查看目录">1 / 1</button><button id="next">下一篇 ›</button></footer>
-<dialog class="drawer" id="drawer"><div class="row"><h2>目录</h2><button id="drawerNotes" onclick="openNotes()">我的记录</button><button onclick="$('drawer').close()">关闭 ✕</button></div><button id="talkFromBook">聊往事</button><button id="writeBook">我的文章</button><input id="q" type="search" placeholder="搜索篇名或正文" aria-label="搜全文"><select id="group" aria-label="按栏目筛选"></select><div class="row"><label><input type="checkbox" id="fav"> 我的书签</label><label><input type="checkbox" id="gaps"> 只看缺篇</label><span id="total"></span></div><div id="list"></div></dialog>
+<dialog class="drawer" id="drawer"><div class="row"><h2>目录</h2><button id="drawerNotes" onclick="openNotes()">我的记录</button><button onclick="$('drawer').close()">关闭 ✕</button></div><button id="talkFromBook">聊往事</button><input id="q" type="search" placeholder="搜索篇名或正文" aria-label="搜全文"><select id="group" aria-label="按栏目筛选"></select><div class="row"><label><input type="checkbox" id="fav"> 我的书签</label><label><input type="checkbox" id="gaps"> 只看缺篇</label><span id="total"></span></div><div id="list"></div></dialog>
 <dialog id="gallery"><div class="ghead row"><strong>画中往事</strong><button onclick="$('gallery').close()">合上画册 ✕</button></div><div id="mount"></div><div class="gfoot"><button id="left">‹ 上一幅</button><button id="zoom">放大看</button><button class="primary" id="jump">读这篇</button><button id="right">下一幅 ›</button></div></dialog>
 <div id="print" hidden></div>
 <script>
@@ -1399,7 +1382,7 @@ function cleanUpChat(){
 }
 function storyPile(){
  const list=talkShell('我的素材');if(!list)return;
- list.innerHTML='<button class="outline" onclick="myArticles()">我的文章</button><div class="talklinks"><button onclick="talkMap()">选个话题</button><button onclick="askStory()">继续聊</button></div>';
+ list.innerHTML='<div class="talklinks"><button onclick="talkMap()">选个话题</button><button onclick="askStory()">继续聊</button></div>';
  for(const t of topics){
   const rows=threads(t).filter(n=>!isTest(n));if(!rows.length)continue;
   const box=document.createElement('section');box.className='bundle';
@@ -1415,9 +1398,7 @@ function storyPile(){
   const saveText=document.createElement('button');saveText.className='outline';saveText.textContent='保存文字提纲';
   saveText.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));a.download=t[3]+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
   box.append(saveText);
-  const start=document.createElement('button');start.textContent='整理成文章';
-  start.onclick=()=>editArticle(null,false,{title:t[3],body:rows.map(said).filter(Boolean).join('\n\n')});
-  box.append(start);list.append(box)
+list.append(box)
  }
  if(!list.querySelector('.bundle'))list.insertAdjacentHTML('beforeend','<p>聊过的往事会按话题放在这里。测试消息只留在对话里。</p>')
 }
@@ -1618,127 +1599,8 @@ $('talkStart').onclick=()=>askStory();
 $('talkFromBook').onclick=()=>askStory(availableTopics().find(t=>t[1]===cur)||dailyTopic());
 $('notebook').addEventListener('close',()=>$('notebook').classList.remove('talking'));
 
-const writingKey='memoir1.manuscripts.v1';
-function manuscripts(){
- const data=JSON.parse(localStorage.getItem(writingKey)||'[]');
- if(!Array.isArray(data))throw Error();
- return data
-}
-function writeDesk(title){
- const list=talkShell(title);if(!list)return;
- $('notebook').querySelector('.row button').textContent='关闭';
- const desk=document.createElement('div');desk.className='writeDesk';list.append(desk);return desk
-}
-function postLink(raw){
- const match=raw.match(/https?:\/\/[^\s，。！、“”《》【】）]+/i);
- if(!match)return '';
- try{
-  const u=new URL(match[0]);
-  if(!u.username&&!u.password&&!u.port&&/(^|\.)(weibo\.com|weibo\.cn|t\.cn)$/i.test(u.hostname)){
-   u.protocol='https:';return u.href
-  }
- }catch{}
- return ''
-}
-const draftTitle=a=>a.title.trim()||a.body.trim().split('\n')[0].slice(0,24)||(a.url?'微博链接':'未命名文章');
-const draftText=a=>[a.title,a.body,a.url].filter(Boolean).join('\n\n');
-function writeFile(name,body,json=false){
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\uFEFF',body],{type:json?'application/json':'text/plain;charset=utf-8'}));
- a.download=name.replace(/[\\/:*?"<>|]/g,'_').slice(0,70)+(json?'.json':'.txt');
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-}
-function myArticles(trash=false){
- const d=writeDesk('我的文章');if(!d)return;
- let all;
- try{all=manuscripts()}catch{d.textContent='无法读取本机文章，请检查浏览器的存储权限。';return}
- const rows=all.filter(a=>!!a.deleted===trash).sort((a,b)=>b.time-a.time);
- d.innerHTML='<div class="deskBtns"><button class="primary" id="writeNew">写文章</button><button id="saveLink">存微博链接</button></div><p>文章只存在这个浏览器，不会公开。清理数据或换手机前，请先备份。</p><input type="search" id="findDraft" placeholder="搜索标题、正文或链接" aria-label="搜索文章"><div id="draftRows"></div><div class="deskBtns"><button id="bin"></button><button id="exportBook">导出全部正文</button></div><div class="deskBtns"><button id="backupBook">备份全部文章</button><button id="loadBook">导入备份</button><input id="readBook" hidden type="file" accept=".json,application/json"></div>';
- $('writeNew').onclick=()=>editArticle();$('saveLink').onclick=()=>editArticle(null,true);
- $('bin').textContent=trash?'返回文章':'回收站（'+all.filter(x=>x.deleted).length+'）';$('bin').onclick=()=>myArticles(!trash);
- function draw(){
-  const target=$('draftRows');target.replaceChildren();
-  for(const a of rows.filter(a=>draftText(a).includes($('findDraft').value.trim()))){
-   const b=document.createElement('button');b.className='writeCard';
-   b.textContent=draftTitle(a);
-   const info=document.createElement('small');info.textContent=(trash?'回收站':a.done?'已写好':'草稿')+' · '+new Date(a.time).toLocaleDateString('zh-CN')+' · '+(a.url?'有链接 · ':'')+a.body.replace(/\s/g,'').length+' 字';
-   b.append(info);b.onclick=()=>editArticle(a);target.append(b)
-  }
-  if(!target.childElementCount)target.textContent=$('findDraft').value?'没有找到文章':trash?'回收站是空的':'还没有文章。可以从「写文章」开始。'
- }
- $('findDraft').oninput=draw;draw();
- const active=all.filter(a=>!a.deleted);
- $('exportBook').disabled=!active.length;$('backupBook').disabled=!all.length;
- $('exportBook').onclick=()=>writeFile('我的文章',active.map(draftText).join('\n\n────────\n\n'));
- $('backupBook').onclick=()=>writeFile('我的文章备份-'+new Date().toISOString().slice(0,10),JSON.stringify({version:1,articles:all}),true);
- const input=$('readBook');$('loadBook').onclick=()=>input.click();
- input.onchange=async()=>{
-  const f=input.files[0];if(!f)return;
-  try{
-   const data=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
-   if(data.version!==1||!Array.isArray(data.articles))throw Error();
-   const result=manuscripts(),seen=new Set(result.map(x=>JSON.stringify([x.title,x.body,x.url,x.done,x.deleted])));
-   for(const {title,body,url,time,done,deleted} of data.articles){
-    if(![title,body,url].every(x=>typeof x==='string')||!Number.isFinite(time)||typeof done!=='boolean'||typeof deleted!=='boolean')throw Error();
-    const key=JSON.stringify([title,body,url,done,deleted]);
-    if(!seen.has(key)){result.push({id:crypto.randomUUID(),title,body,url,time,done,deleted});seen.add(key)}
-   }
-   localStorage.setItem(writingKey,JSON.stringify(result));myArticles()
-  }catch{alert('未能导入，请检查备份文件或浏览器可用空间。')}
- }
-}
-function editArticle(existing,linkFirst=false,seed=null){
- const d=writeDesk(linkFirst?'存微博链接':'写文章');if(!d)return;
- let a=existing?{...existing}:{id:crypto.randomUUID(),title:'',body:'',url:'',time:0,done:false,deleted:false,...seed};
- d.innerHTML='<div class="deskBtns"><button id="backDesk">我的文章</button><button class="primary" id="keepDraft">保存</button><button id="exportDraft">导出文章</button></div><p id="writeState" role="status">自动保存在这个浏览器</p><label>标题<input id="writeTitle" placeholder="可以先不写标题"></label><div id="linkBox"><label>微博链接<input id="writeUrl" placeholder="粘贴微博网址或分享文字"></label><small id="linkHint"></small></div><label id="bodyBox">正文<textarea id="writeBody" placeholder="在这里写字，也可以粘贴整篇文章"></textarea></label><div class="deskBtns"><button id="inspire">想想下一段</button><button id="collectWords">加入聊天素材</button></div><div id="suggest"></div><div class="deskBtns"><button id="finishDraft"></button><button id="trashDraft"></button></div>';
- if(!linkFirst)$('bodyBox').after($('linkBox'));
- const title=$('writeTitle'),body=$('writeBody'),url=$('writeUrl'),state=$('writeState');
- title.value=a.title;body.value=a.body;url.value=a.url;
- function showLink(){
-  const hint=$('linkHint'),href=postLink(url.value);hint.textContent='仅保存链接，正文请另行粘贴。';
-  if(href){const b=document.createElement('a');b.textContent='打开微博';b.href=href;b.target='_blank';b.rel='noopener noreferrer';hint.prepend(b)}
-  else if(url.value)hint.textContent='没找到微博网址，已保留输入的文字。'
- }
- function persist(){
-  a.title=title.value;a.body=body.value;a.url=url.value;showLink();
-  if(!draftText(a).trim()&&!a.time){state.textContent='请先写几句话或粘贴链接';return false}
-  try{
-   const all=manuscripts(),prev=all.find(x=>x.id===a.id);
-   if(prev&&prev.time!==a.time)a.id=crypto.randomUUID();
-   const next={...a,time:Date.now()};
-   localStorage.setItem(writingKey,JSON.stringify([next,...all.filter(x=>x.id!==a.id)]));a=next;
-   state.textContent='已保存到本机 · '+body.value.replace(/\s/g,'').length+' 字';return true
-  }catch{state.textContent='未能保存，请先点「导出文章」';return false}
- }
- for(const field of [title,body,url])field.oninput=persist;
- $('keepDraft').onclick=()=>{if(persist())myArticles(a.deleted)};
- $('backDesk').onclick=()=>{if(!draftText(a).trim()||persist())myArticles(a.deleted)};
- $('exportDraft').onclick=()=>{if(draftText(a).trim())writeFile(draftTitle(a),draftText(a))};
- function statusButtons(){
-  $('finishDraft').textContent=a.done?'继续修改':'标为写好';
-  $('trashDraft').textContent=a.deleted?'恢复文章':'移到回收站'
- }
- $('finishDraft').onclick=()=>{a.done=!a.done;persist();statusButtons()};
- $('trashDraft').onclick=()=>{a.deleted=!a.deleted;if(persist())myArticles()};
- const ideas=['那天，您是从哪里出发的？','还记得当时谁说过的一句话吗？','如果只写一个动作，您最记得哪个？','后来再见到这个人，是什么时候？','这件事过后，家里有什么变化？'];
- let ix=0;
- $('inspire').onclick=()=>{$('suggest').textContent=ideas[ix++%ideas.length]};
- $('collectWords').onclick=()=>{
-  const target=$('suggest');target.textContent='点一句原话，放到正文末尾。转写稿请核对。';
-  for(const n of notes.filter(n=>n.topic&&!isTest(n)&&said(n))){
-   const b=document.createElement('button');b.className='writeCard';b.textContent=said(n).slice(0,90);
-   b.onclick=()=>{body.value+=(body.value?'\n\n':'')+said(n);persist();target.replaceChildren();body.focus();body.setSelectionRange(body.value.length,body.value.length)};target.append(b)
-  }
-  if(!target.childElementCount)target.textContent='这里会列出聊往事时写下的文字和录音转写稿。'
- };
- showLink();statusButtons();if(seed)persist();
- if(!existing&&!seed)(linkFirst?url:body).focus({preventScroll:true})
-}
-$('writeStart').onclick=()=>myArticles();
-$('writeBook').onclick=()=>myArticles();
-
 history.scrollRestoration='manual';
-function route(){if(location.hash==='#write'){go(-1,0,false);myArticles();return}if(location.hash.startsWith('#talk='))takeInvite();if(location.hash==='#talk'){go(-1,0,false);askStory();return}let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
+function route(){if(location.hash.startsWith('#talk='))takeInvite();if(location.hash==='#talk'){go(-1,0,false);askStory();return}let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
 window.addEventListener('hashchange',route);route();
 function zoom(j){let ps=new PhotoSwipe({dataSource:pics.map(p=>({src:p.src,width:p.w,height:p.h,alt:p.caption})),index:j,appendToEl:$('gallery').open?$('gallery'):document.body,showHideAnimationType:off?'none':'fade',closeTitle:'关闭',zoomTitle:'缩放',arrowPrevTitle:'上一幅',arrowNextTitle:'下一幅',wheelToZoom:true});zoomed=ps;ps.on('destroy',()=>{zoomed=null});ps.init()}
 function gUpdate(i){page=i;$('left').disabled=!i;$('right').disabled=i===pics.length-1}

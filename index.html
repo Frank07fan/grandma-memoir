@@ -608,6 +608,8 @@ body.reading{background:#e8e1d1;overflow:hidden}
 #clipPreview{margin-bottom:9px}
 #nbList #clipPreview button{font-size:16px}
 @media(max-width:380px){#thread{padding:10px}.bubble{font-size:18px}#notebook.chatMode nav button{font-size:15px}}
+
+#thread small:empty{display:none}
 </style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
 <header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button><button id="longScroll" onclick="go(-1);document.querySelector('.chron').scrollIntoView()">长卷</button><button id="motion" onclick="toggleMotion()"></button><button class="wide" onclick="window.print()">打印</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
@@ -1012,9 +1014,9 @@ function queueNote(n,deleted=false,delay=0){
 function updateLabel(uid,ok){
  const label=document.getElementById('sync-'+uid);
  const retry=notes.find(n=>n.uid===uid)?.temporary?'尚未送达，请勿关闭':'待发送，联网后重试';
- if(label)label.textContent=ok?'已发给珀珀':retry;
+ if(label)label.textContent=ok?(label.closest('#thread')?'':'已保存'):retry;
  if($('notebook').open&&!label)$('nbStatus').textContent=ok?'已同步删除':'删除待同步';
- if(uid===shownUID)$('savedMessage').textContent=ok?'已发给珀珀':retry
+ if(uid===shownUID)$('savedMessage').textContent=ok?'已保存':retry
 }
 async function flushNotes(){
  if(!remote)return;
@@ -1044,7 +1046,7 @@ if(remote){
  document.addEventListener('visibilitychange',flushNotes);
  queueMicrotask(flushNotes);
  $('markHere').textContent='记一笔';
- $('notebook').querySelector('p').textContent='「记一笔」会自动发给珀珀。「聊往事」要点发送才会提交。标为「仅本机」的旧记录不会上传。';
+ $('notebook').querySelector('p').textContent='「记一笔」会自动保存。「聊往事」要点发送才会提交。标为「仅本机」的旧记录不会上传。';
 }
 
 const clipID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -1066,7 +1068,7 @@ function voiceStore(key,blob){
 const getClip=async id=>voiceMemory.get(id)||await voiceStore(id);
 function clipStatus(v){
  const el=$('clip-'+v.id);
- if(el)el.textContent=v.done?'录音已发给珀珀':v.error||(!remote?(v.temporary?'浏览器未保存，请勿关闭':'录音已保存在本机'):v.temporary?'尚未送达，请勿关闭':'录音待发送，联网后自动重试')
+ if(el)el.textContent=v.done?(el.closest('#thread')?'':'录音已保存'):v.error||(!remote?(v.temporary?'浏览器未保存，请勿关闭':'录音已保存在本机'):v.temporary?'尚未送达，请勿关闭':'录音待发送，联网后自动重试')
 }
 async function uploadClip(n,v){
  if(!remote||!n.uid||v.done||uploads.has(v.id)||pending.has(n.uid)||!notes.includes(n))return;
@@ -1200,7 +1202,7 @@ function openNotes(active=null){
   const t=a.querySelector('textarea'),msg=t.parentElement.nextElementSibling;
   t.value=n.comment;t.maxLength=5000;
   if(remote){
-   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'本页已发给珀珀'):'仅本机';
+   msg.textContent=n.uid?(pending.has(n.uid)?'待发送':'已保存'):'仅本机';
    if(n.uid)msg.id='sync-'+n.uid;
   }
   t.onblur=()=>{if(remote&&n.uid)flushNotes()};
@@ -1215,7 +1217,7 @@ function openNotes(active=null){
   if(n.topic){back.textContent='接着聊';t.readOnly=true;t.placeholder=n.clips?.length?'语音回答':'文字记录';t.parentElement.firstChild.textContent='已发送'}
   const actions=a.querySelector('.actions');
   const hint=document.createElement('p');hint.className='hint';
-  hint.textContent=remote&&n.uid?'文字和录音自动发给珀珀，其他读者看不到。':'仅保存在此浏览器。';
+  hint.textContent=remote&&n.uid?'只有您和珀珀可以查看这条记录。':'仅保存在此浏览器。';
   actions.before(hint);
   if(!remote||n.uid){
    const slot=document.createElement('div');hint.before(slot);
@@ -1230,6 +1232,32 @@ function openNotes(active=null){
 $('copyAll').onclick=()=>copyNotes(notes.map(noteText).join('\n\n'));
 $('markHere').onclick=markHere;
 noteCounts();
+
+const retiredNotes={"3776573790-3628953470": 13, "2210574437-2128135065": 19, "1476505079-3122620751": 1, "2051293232-780131360": 1, "1537794095-1138048637": 1};
+function retired(n){
+ if(!n?.uid)return false;
+ let a=2166136261,b=5381;
+ for(const c of n.uid){
+  a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;
+  b=(Math.imul(b,33)^c.charCodeAt(0))>>>0
+ }
+ const rev=retiredNotes[a+'-'+b];
+ return rev!==undefined&&(n.rev||0)<=rev
+}
+function pruneRetired(){
+ const obsolete=notes.filter(retired);
+ for(const [uid,raw] of pending){
+  try{if(retired(JSON.parse(raw))){pending.delete(uid);localStorage.removeItem(queuePrefix+uid)}}catch{}
+ }
+ if(!obsolete.length)return;
+ notes=notes.filter(n=>!retired(n));
+ for(const n of obsolete){
+  for(const v of n.clips||[])voiceStore(v.id,null).catch(()=>{});
+  if(n.topic&&read('lastChat','')===n.topic&&!notes.some(x=>x.topic===n.topic))save('lastChat','')
+ }
+ persistNotes()
+}
+pruneRetired();
 
 // A private invitation enables AI only for this tab. The Worker owns the Google key.
 let interviewToken='';
@@ -1410,7 +1438,7 @@ function askStory(t,focusStep){
  const draft=chatDrafts.get(id)||{text:'',blob:null};chatDrafts.set(id,draft);
  list.innerHTML='<nav><button id="pickTopic">换话题</button><button id="sourceQuote">'+esc(t[3])+'</button><button id="pile">我的素材</button></nav><section id="thread" aria-label="对话记录"></section><div class="composer"><div id="clipPreview" hidden><audio controls></audio><button id="discard">取消录音</button></div><div class="composeRow"><button id="mic" aria-label="录音">录音</button><textarea rows="1" id="say" maxlength="5000" placeholder="在这里写字" aria-label="输入消息"></textarea><button id="deliver">发送</button></div><div class="guide"><small id="sayHint" role="status"></small><label>选录音<input id="fileTalk" type="file" accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg" hidden></label></div></div>';
  const stream=$('thread'),area=$('say'),hint=$('sayHint'),btn=$('deliver'),mic=$('mic'),preview=$('clipPreview'),file=$('fileTalk');
- const normal=remote?(ai?'发送给珀珀 · Google 辅助对话':'发送给珀珀'):'仅保存在本机';
+ const normal=remote?'点一下录音，再点停止':'仅保存在本机';
  hint.textContent=normal;area.value=draft.text;
  $('pickTopic').onclick=talkMap;$('pile').onclick=storyPile;$('sourceQuote').onclick=()=>go(i,t[4]);
  let renderURLs=[],previewURL;
@@ -1435,7 +1463,7 @@ function askStory(t,focusStep){
    if(n.transcriptFailed) b.append('录音暂未转成文字。');
    if(!n.clips?.length||n.comment){
     const status=document.createElement('small');if(n.uid)status.id='sync-'+n.uid;
-    status.textContent=n.uid?(pending.has(n.uid)?'待发送':'已发给珀珀'):'本机保存';b.append(status)
+    status.textContent=n.uid?(pending.has(n.uid)?'待发送':''):'本机保存';b.append(status)
    }
   }
   if(rows.at(-1)?.aiFailed)bubble('暂时连不上，先聊个备选问题。','notice');

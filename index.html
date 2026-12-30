@@ -1068,7 +1068,7 @@ function voiceControls(n,host,beforeSave){
  const btn=area.querySelector('button'),label=btn.querySelector('span'),info=area.querySelector('p'),input=area.querySelector('input'),tracks=area.querySelector('.tracks');
  async function track(v){
   const line=document.createElement('div');line.innerHTML='<small id="clip-'+v.id+'"></small><audio controls preload="metadata"></audio>';tracks.append(line);
-  clipStatus(v);
+  clipStatus(v);attachDraft(n,v,line);
   const blob=await getClip(v.id).catch(()=>null);
   if(!blob||!line.isConnected){line.querySelector('audio').remove();return}
   const url=URL.createObjectURL(blob);playURLs.push(url);line.querySelector('audio').src=url
@@ -1202,6 +1202,74 @@ $('copyAll').onclick=()=>copyNotes(notes.map(noteText).join('\n\n'));
 $('markHere').onclick=markHere;
 noteCounts();
 
+// A private invitation enables AI only for this tab. The Worker owns the Google key.
+let interviewToken='';
+function takeInvite(){
+ if(!remote)return;
+ const invite=location.hash.match(/^#talk=([a-f0-9]{64})$/);
+ try{
+  if(invite){history.replaceState({},'','#talk');sessionStorage.setItem('memoir.invite',invite[1])}
+  interviewToken=invite?.[1]||sessionStorage.getItem('memoir.invite')||''
+ }catch{}
+}
+takeInvite();
+async function interviewRequest(route,payload){
+ const audio=route==='transcribe';
+ const r=await fetch(endpoint+'/ai/'+route,{method:'POST',referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(audio?95000:22000),
+  headers:{Authorization:'Bearer '+interviewToken,'Content-Type':audio?payload.type.split(';')[0]:'application/json'},
+  body:audio?payload:JSON.stringify({text:payload})});
+ if(!r.ok)throw Error();
+ return r.json()
+}
+function attachDraft(n,v,line){
+ if(!interviewToken||!n.topic||!line.closest('#talkVoice'))return;
+ const btn=document.createElement('button'),draft=document.createElement('textarea'),use=document.createElement('button'),status=document.createElement('small');
+ btn.textContent='转成文字';btn.className='outline';status.setAttribute('role','status');
+ draft.hidden=use.hidden=true;draft.rows=5;draft.setAttribute('aria-label','转写草稿，核对后可修改');
+ use.textContent='把校对好的文字加到回答里';
+ line.append(btn,status,draft,use);
+ btn.onclick=async()=>{
+  if(!confirm('将这段录音交给 Google 转成文字？原声会保留。'))return;
+  btn.disabled=true;status.textContent='正在转写…';
+  try{
+   const file=await getClip(v.id);
+   const result=await interviewRequest('transcribe',file);
+   if(!result.draft)throw Error();
+   status.textContent='转写草稿，请核对人名和地名。';draft.value=result.draft;
+   draft.hidden=use.hidden=false;btn.hidden=true;draft.scrollIntoView({block:'center'})
+  }catch{status.textContent='暂时无法转写，录音仍保留。';btn.disabled=false}
+ };
+ use.onclick=()=>{
+  const area=line.closest('.answer').querySelector('.pencil textarea');
+  const value=[area.value,draft.value.trim()].filter(Boolean).join('\n');
+  if(value.length>area.maxLength){status.textContent='回答太长，请先精简草稿。';return}
+  area.value=value;area.dispatchEvent(new Event('input'));draft.hidden=use.hidden=true;
+  status.textContent='已加入回答，原声仍保留。'
+ }
+}
+function extraQuestion(t,k,n,list){
+ if(!interviewToken||k===2)return;
+ const btn=document.createElement('button'),feedback=document.createElement('small');
+ btn.className='outline';btn.textContent='顺着这句话问我';
+ feedback.setAttribute('role','status');feedback.style.display='block';
+ list.querySelector('.footTalk').before(btn,feedback);
+ btn.onclick=async()=>{
+  if(recording){feedback.textContent='请先停止录音。';return}
+  if(answered(t,k+1)){askStory(t,k+1);return}
+  if(!n.comment.trim()){feedback.textContent='先写一句，或把录音转成文字。';return}
+  if(!confirm('把本话题的原文摘录、问题和文字回答交给 Google，接着问一句？'))return;
+  const text=[t[4],...notes.filter(x=>x.topic===t[0]&&x.step<=k).sort((a,b)=>a.step-b.step).map(x=>x.quote.split('\n')[0]+'\n'+x.comment)].join('\n');
+  const before=n.comment;
+  btn.disabled=true;feedback.textContent='正在想下一个问题…';
+  try{
+   const {question}=await interviewRequest('followup',text);
+   if(!question||before!==n.comment)throw Error();
+   if(btn.isConnected&&$('notebook').open&&!recording)askStory(t,k+1,question)
+  }catch{feedback.textContent='暂时没能生成问题，仍可点「接着聊」。'}
+  finally{btn.disabled=false}
+ }
+}
+
 const topics=[["deer", 27, "儿时杭州", "放学去喂鹿", "在胡庆余堂进进出出用树叶喂梅花鹿", "放学铃一响，您从学校怎么走到胡庆余堂？", "喂鹿的树叶，您一般上哪儿找？", "玩到什么时候，您就知道该回家了？"], ["chopsticks", 27, "儿时杭州", "后市街的天竺筷", "在后市街南头手工业者家里，帮他们制作天竺筷。", "您头一回走进做天竺筷的人家，是怎么跟他们搭上话的？", "要是现在教我做，您会让我先学哪一道工序？", "那家人做活的时候，屋里能听到些什么声音？"], ["door", 30, "儿时杭州", "推开那扇木板门", "被风霜雨雪蚀成木质发白，且有破损木板门的大宅院", "从光复路那扇木板门进去，怎么走才能到您家？", "经过哪一户人家，您会停下来打个招呼？", "要是闭上眼睛，您还能想起院子里哪一种气味？"], ["farewell", 5, "塔基山岁月", "妹妹送我上车", "那天，十岁的妹妹送我上车。一个被包，一个网线袋。", "那天去少年宫广场的路上，您和妹妹是怎么分着拿行李的？", "车快开的时候，您还记得妹妹站在哪里吗？", "后来和妹妹再说起这一天，她还记得些什么？"], ["well", 20, "塔基山岁月", "清早的井台", "几十个学生围住个井圈，已经挤得密密麻麻的", "端着脸盆挤到井边，怎样才能打到水？", "人这么多，当时怎么认出自己的东西？", "早晨从井边往回走，接下来最惦记哪件事？"], ["rain", 21, "塔基山岁月", "雨落在塔基山", "雨丝编织成的雨帘，随着风向，一会儿飘到东边，一会儿拂到西边", "您写了门外的雨。要是转过身去，宿舍里的人都在做什么？", "那时候，有什么声音一听就知道雨下大了？", "雨一停，您最想往哪里去？"], ["teacher", 11, "塔基山岁月", "数学课上的张老师", "常常穿着半长的黑色外衣，待学生非常和气", "假如只听声音，您能认出张老师吗？他平常怎样叫同学起来回答问题？", "碰上学生答不出来的时候，他会怎么做？", "现在要跟他再聊几句，您想说什么？"], ["garden", 24, "塔基山岁月", "班里的那块地", "看看不大，但劳动起来，一垄一垄的没个完。", "那块地里的活，哪一样是您后来才学会的？", "当初是谁教的？还记得对方怎么示范吗？", "有没有哪一次，您吃到了自己种出来的东西？"], ["box", 31, "家里的人", "跟妈妈糊纸盒", "我呢，还是跟妈妈一起糊纸盒", "那时候您和妈妈糊纸盒，坐在家里什么地方？", "一张纸变成一个盒子，您和妈妈是怎么分工的？", "收到录取通知书那天晚上，家里还有人说起这件事吗？"], ["university", 31, "走出校门", "第二次报到", "你被我校中文系录取，", "去青年中学报到是妹妹送的。去杭州大学那一次，您是怎么去的？", "上大学时，您带了什么高中时没有的东西？", "在大学里，第一位跟您说话的同学，您还有印象吗？"], ["reunion", 1, "重逢与牵挂", "同学会上的声音", "正在举行一群40后的高中同学会。", "同学会那天，谁一开口就让您想起了读书的时候？", "同学们怎么互相称呼？还叫不叫从前的名字？", "散席回家后，哪一句话还留在您心里？"], ["storm", 43, "重逢与牵挂", "一张报平安的照片", "八个鸡蛋和八个土豆煮好了，水桶也满了", "那天您想拍张照片让女儿放心，后来她怎么说的？", "女儿小时候，碰到台风天，您又是怎么照看她的？", "她现在叮嘱您的话里，有没有一句特别像您当年说的？"], ["writing", 42, "重逢与牵挂", "又打开了微博", "没想到打开页面，说我已经有一千多天没来过了。", "那天又想动笔，最先浮上心头的是哪件事？", "平时一段往事忽然冒出来，您习惯怎么把它记住？", "有哪一件小事，您一直觉得不够写一篇文章，却很想让家里人知道？"]];
 const answered=(t,k)=>notes.find(n=>n.topic===t[0]&&n.step===k);
 function dailyTopic(){
@@ -1247,23 +1315,23 @@ function storyPile(){
   block.innerHTML='<h3>'+esc(t[3])+'</h3><small>故事提纲 · 按问题整理</small>';
   let text=t[3]+'\n摘自《'+items[t[1]].title+'》\n'+t[4]+'\n';
   for(let k=0;k<3;k++){
-   const n=answered(t,k);
+   const n=answered(t,k),prompt=n?.quote.split('\n')[0]||t[5+k];
    const b=document.createElement('button');b.className='idea';
    const voice=n?.clips?.length?'录音 '+n.clips.length+' 段':'';
-   b.innerHTML='<b>'+esc(t[5+k])+'</b><span>'+esc(n?[n.comment,voice].filter(Boolean).join('　'):'还可以聊聊这句')+'</span>';
+   b.innerHTML='<b>'+esc(prompt)+'</b><span>'+esc(n?[n.comment,voice].filter(Boolean).join('　'):'还可以聊聊这句')+'</span>';
    b.onclick=()=>askStory(t,k);block.append(b);
-   if(n)text+='\n'+t[5+k]+'\n'+n.comment+(voice?'（'+voice+'）':'')+'\n'
+   if(n)text+='\n'+prompt+'\n'+n.comment+(voice?'（'+voice+'）':'')+'\n'
   }
   const download=document.createElement('button');download.className='outline';download.textContent='保存文字提纲';
   download.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));a.download=t[3]+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
   block.append(download);list.append(block)
  }
 }
-function askStory(t=dailyTopic(),step){
+function askStory(t=dailyTopic(),step,custom){
  const list=talkShell('聊往事');if(!list)return;
  const [id,i,stage,name,excerpt,...questions]=t;
  let k=step??[0,1,2].find(j=>!answered(t,j))??0;
- const q=questions[k],src=items[i];
+ const q=answered(t,k)?.quote.split('\n')[0]||custom||questions[k],src=items[i];
  const old=answered(t,k);
  const n=old||{topic:id,step:k,id:key(i),title:'聊往事 · '+name,quote:q+'\n\n《'+src.title+'》\n'+excerpt,offset:src.body.replace(/\n/g,'').indexOf(excerpt),comment:'',date:new Date().toLocaleDateString('zh-CN'),page:'',uid:remote?clipID():undefined};
  list.innerHTML='<div class="talklinks"><button id="pickTopic">选个话题</button><button onclick="storyPile()">我的素材</button></div><div class="seed"><div class="origin">'+(t===dailyTopic()?'今天一问 · ':'')+esc(stage)+'　'+(k+1)+' / 3</div><button id="sourceQuote" title="回到这段原文">「'+esc(excerpt)+'」<small>看原文</small></button><h3>'+esc(q)+'</h3></div><div class="entry answer"><label class="pencil">在这里写字<textarea aria-label="写下回忆" maxlength="5000" placeholder="点这里写，也可以直接录音"></textarea></label><small id="talkState" role="status"></small><div id="talkVoice"></div><p class="hint">'+(remote?'文字和录音会自动发给珀珀。':'本地试读，回答只存在这个浏览器。')+'</p></div><div class="talklinks footTalk"><button id="skipTalk">换个话题</button><button id="nextTalk" class="primary">'+(k<2?'接着聊':'看看提纲')+'</button></div><p class="talktip">问题选自原文线索，不想答的可以跳过。</p>';
@@ -1288,7 +1356,7 @@ function askStory(t=dailyTopic(),step){
   status.textContent=remote?'正在保存…':ok?'已保存在本机':'浏览器未保存，请勿关闭'
  };
  area.onblur=flushNotes;
- voiceControls(n,$('talkVoice'),startAnswer);
+ voiceControls(n,$('talkVoice'),startAnswer);extraQuestion(t,k,n,list);
  if(!remote&&n.uid){area.readOnly=true;$('talkVoice').hidden=true}
  const last=answered(t,k-1);
  if(last&&last.comment){const prev=document.createElement('details');prev.innerHTML='<summary>上一句，您说……</summary><p>'+esc(last.comment)+'</p>';list.querySelector('.seed h3').before(prev)}
@@ -1298,7 +1366,7 @@ $('talkFromBook').onclick=()=>askStory(topics.find(t=>t[1]===cur)||dailyTopic())
 $('notebook').addEventListener('close',()=>$('notebook').classList.remove('talking'));
 
 history.scrollRestoration='manual';
-function route(){if(location.hash==='#talk'){go(-1,0,false);askStory();return}let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
+function route(){if(location.hash.startsWith('#talk='))takeInvite();if(location.hash==='#talk'){go(-1,0,false);askStory();return}let m=location.hash.match(/^#post-(\d+)$/);go(m?Number(m[1])-1:-1,0,false)}
 window.addEventListener('hashchange',route);route();
 function zoom(j){let ps=new PhotoSwipe({dataSource:pics.map(p=>({src:p.src,width:p.w,height:p.h,alt:p.caption})),index:j,appendToEl:$('gallery').open?$('gallery'):document.body,showHideAnimationType:off?'none':'fade',closeTitle:'关闭',zoomTitle:'缩放',arrowPrevTitle:'上一幅',arrowNextTitle:'下一幅',wheelToZoom:true});zoomed=ps;ps.on('destroy',()=>{zoomed=null});ps.init()}
 function gUpdate(i){page=i;$('left').disabled=!i;$('right').disabled=i===pics.length-1}

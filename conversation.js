@@ -18,7 +18,7 @@ const historyKey='conversation.v1';
 const records=token?read(historyKey,old):[];
 const parts=new URLSearchParams(location.search);
 let article=parts.get('article')||'',page=Number(parts.get('page'))||0;
-const back=()=>{if(document.referrer.startsWith(location.origin+location.pathname.replace(/chat\.html$/,''))&&history.length>1)history.back();else location.assign('./'+(page?'#post-'+page:''))};
+const back=()=>{if(parts.get('from')==='book'&&history.length>1)history.back();else location.replace('./'+(page?'#post-'+page:''))};
 const request=(route,data,signal)=>fetch(root+route,{method:'POST',credentials:'omit',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data),signal:signal||AbortSignal.timeout(12000)});
 let all=[],selected=null,busy=false;
 const hidden=new Set(read('removedTopics',[])),changes=read('topicUpdates',{}),counts=read('freeChatCounts',{});

@@ -1281,6 +1281,7 @@ pruneRetired();
 
 function openConversation(fromBook=false){
  const url=new URL('./chat.html',location.href);
+ url.searchParams.set('from','book');
  if(fromBook&&cur>=0){url.searchParams.set('article',items[cur].title);url.searchParams.set('page',cur+1)}
  location.assign(url)
 }

@@ -617,8 +617,17 @@ body.reading{background:#e8e1d1;overflow:hidden}
 }
 @media print{.atlas{display:none!important}}
 /*ATLAS_CSS_END*/
+</style><style>
+#hearBook{color:#185746;white-space:nowrap}
+#listenPanel{padding:0 10px 5px;background:#faf6ed;border-bottom:1px solid var(--line);color:#25473c}
+#listenPanel>div,#narrator{max-width:760px;margin:auto;display:flex;width:100%;align-items:center}
+#nowHearing{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#listenPanel button{padding:8px;font-size:15px;min-height:40px;white-space:nowrap}
+#narrator{height:42px}
+@media(max-width:375px){.bar .logo{letter-spacing:0;font-size:14px}.bar .tools{gap:0}.bar .tools button{padding-inline:4px}.bar .tools svg{display:none}}
+@media print{#listenPanel{display:none}}
 </style><body><noscript>请用 Edge 或其他支持 JavaScript 的浏览器打开互动版，或阅读同目录的 PDF。</noscript>
-<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button></div></header>
+<header class="bar"><button class="logo" onclick="go(-1)"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>外婆的回忆录</button><div class="tools"><button id="hearBook" aria-controls="listenPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z"/></svg><span>听书</span></button><button onclick="toc()"><svg viewBox="0 0 24 24"><path d="M8 5H22M8 12H22M8 19H22M2 5h1M2 12h1M2 19h1"/></svg>目录</button><button id="markHere">记一笔</button></div></header>
 <section id="home"><div class="hero"><img class="land" alt="从宿舍望出去的雨景"><canvas id="weather" aria-hidden="true"></canvas>
 <div><div class="kicker">江南往事</div><h1 id="title"></h1><div class="sub" id="by"></div><div class="actions"><button class="primary" id="start"></button><button class="outline" onclick="document.querySelector('.chron').scrollIntoView({behavior:off?'instant':'smooth'})">人生长卷</button><button id="talkStart">和 AI 聊聊</button></div><div id="resume" class="resume"></div></div></div>
 <div class="chron" style="scroll-margin-top:80px"><div class="row"><h2>人生长卷</h2><button onclick="toc()">全部篇目　→</button></div>
@@ -636,6 +645,7 @@ body.reading{background:#e8e1d1;overflow:hidden}
 <article class="atlasCard" id="atlasCard" aria-live="polite"></article>
 </div><!--ATLAS_END-->
 </section>
+<section hidden id="listenPanel" aria-label="有声回忆录"><div><span id="nowHearing" aria-live="polite"></span><button id="restartSound">从头听</button><button id="nextSound">听下一篇</button></div><audio id="narrator" controls preload="none" playsinline aria-label="本篇朗读"></audio></section>
 <main id="reader" hidden></main>
 <dialog id="notebook" aria-labelledby="nbTitle">
 <div class="row"><strong id="nbTitle">我的记录</strong><button onclick="$('notebook').close()">关闭</button></div>
@@ -931,7 +941,7 @@ function pageData(i,box,h){
 }
 function closeVolume(){if(volume){volume.destroy();volume=null}reader.replaceChildren()}
 function viewPage(n){
- const p=sheets[n];if(!p||!reading())return;at=n;cur=p.i;
+ const p=sheets[n];if(!p||!reading())return;at=n;cur=p.i;window.syncListening?.(cur);
  const r=p.n/Math.max(1,p.count-1);
  memoryLast={id:key(cur),r};save('last',memoryLast);bookmark();
  $('loc').textContent=(p.n+1)+' / '+p.count;
@@ -970,7 +980,7 @@ function build(i,r){
  closeVolume();document.body.classList.add('reading');
  document.body.style.setProperty('--size',font+'px');$('size').textContent='字 '+font;
  const W=Math.min(816,document.documentElement.clientWidth-(innerWidth>830?40:0));
- const stage=Math.floor(innerHeight-document.querySelector('.bar').offsetHeight-foot.offsetHeight);
+ const stage=Math.floor(innerHeight-$('listenPanel').offsetHeight-document.querySelector('.bar').offsetHeight-foot.offsetHeight);
  const H=Math.min(1120,stage-(innerWidth>830?24:0)),pad=Math.round(Math.min(62,W*.065));
  const h=H-(innerWidth<=760?46:58)-13;
  reader.style.height=stage+'px';reader.style.setProperty('--height',h+'px');reader.style.setProperty('--pad',pad+'px');reader.style.setProperty('--art',Math.max(58,h-102)+'px');
@@ -997,7 +1007,7 @@ function go(i,r=0,push=true){
  i=items[i]?.alias??i;
  if(!items[i])i=-1;
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- cur=i;home.hidden=i>=0;reader.hidden=foot.hidden=i<0;
+ cur=i;window.syncListening?.(cur);home.hidden=i>=0;reader.hidden=foot.hidden=i<0;
  if(push&&location.hash!==(i<0?'#home':'#post-'+(i+1)))try{history.pushState({},'',i<0?'#home':'#post-'+(i+1))}catch{}
  scrollTo(0,0);
  if(i<0){closeVolume();document.body.classList.remove('reading');let last=previous(),j=items.findIndex((x,n)=>key(n)===last.id);
@@ -1415,4 +1425,4 @@ onbeforeprint=()=>{$('print').innerHTML='<h1>外婆的回忆录</h1>'+items.map(
  show('tajishan');
 })();
 /*ATLAS_JS_END*/
-</script></body></html>
+</script><script src="listen/player.js"></script></body></html>
